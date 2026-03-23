@@ -4,8 +4,10 @@ package org.project
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
+import kotlinx.serialization.json.Json
 import org.project.util.BigDecimalSerializer
 import org.project.util.LocalDateTimeSerializer
+import java.io.File
 import java.math.BigDecimal
 import java.time.LocalDateTime
 
@@ -35,6 +37,12 @@ class Course(
         fun getExtent(): Set<Course> = allCourses.toSet()
         fun createNext(previous: Course, title: String, pricing: Pricing, materialsUrl: String? = null) =
             Course(title, previous.categories, pricing, materialsUrl, previous)
+
+        // Extent
+        private val json = Json { prettyPrint = true }
+        fun save(fileName: String) = File(fileName).writeText(json.encodeToString(getExtent()))
+        fun load(fileName: String) = File(fileName).takeIf { it.exists() }?.readText()?.let { json.decodeFromString<List<Course>>(it) }
+        fun clearExtent() { allCourses.clear() }
     }
 
     fun update(title: String = this.title, pricing: Pricing = this.pricing, materialsUrl: String? = this.materialsUrl) {
@@ -53,6 +61,7 @@ class Course(
             |)""".trimMargin()
     }
 
+    @Serializable
     data class Pricing(val amount: BigDecimal, val currency: String) {
         val isFree: Boolean get() = amount.signum() == 0
     }
