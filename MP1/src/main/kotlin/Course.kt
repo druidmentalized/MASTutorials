@@ -1,8 +1,16 @@
+@file:UseSerializers(BigDecimalSerializer::class, LocalDateTimeSerializer::class)
+
 package org.project
 
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
+import org.project.util.BigDecimalSerializer
+import org.project.util.LocalDateTimeSerializer
 import java.math.BigDecimal
 import java.time.LocalDateTime
 
+
+@Serializable
 class Course(
     var title: String,
     val categories: List<String>,
@@ -22,7 +30,7 @@ class Course(
 
     companion object {
         const val MAX_TITLE_LENGTH = 60
-        private val allCourses = mutableListOf<Course>()
+        private val allCourses = mutableSetOf<Course>()
 
         fun getExtent(): Set<Course> = allCourses.toSet()
         fun createNext(previous: Course, title: String, pricing: Pricing, materialsUrl: String? = null) =
@@ -36,8 +44,13 @@ class Course(
     }
 
     override fun toString(): String {
-        return """"Course(title='$title', categories=$categories, pricing=$pricing, materialsUrl=$materialsUrl, precedingCourse=$precedingCourse,
-            | createdAt=$createdAt, followingCourses=$followingCourses)""".trimMargin()
+        return """Course(
+            | title='$title',
+            | categories=$categories,
+            | pricing=$pricing,
+            | materialsUrl=$materialsUrl,
+            | precedingCourse=${precedingCourse?.title ?: "None"}
+            |)""".trimMargin()
     }
 
     data class Pricing(val amount: BigDecimal, val currency: String) {
