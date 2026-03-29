@@ -36,18 +36,30 @@ public class Course implements Serializable {
         allCourses.add(this);
     }
 
+    private static String validateTitle(String title) {
+        if (title.length() > MAX_TITLE_LENGTH) throw new IllegalArgumentException("Title too long. Maximum length is " + MAX_TITLE_LENGTH);
+        return title;
+    }
+
+    private static BigDecimal validatePrice(BigDecimal price) {
+        if (price.compareTo(BigDecimal.ZERO) < 0) throw new IllegalArgumentException("Price cannot be negative");
+        return price;
+    }
+
+    private static List<String> validateCategories(List<String> categories) {
+        if (categories.isEmpty()) throw new IllegalArgumentException("At least one category is required");
+        return categories;
+    }
+
     private Course(@NonNull @lombok.NonNull String title,
                    @NonNull @lombok.NonNull BigDecimal price,
                    @NonNull @lombok.NonNull List<String> categories,
                    LocalDateTime createdAt,
                    String materialsUrl,
                    Course precedingCourse) {
-        if (categories.isEmpty()) throw new IllegalArgumentException("At least one category is required");
-        if (title.length() > MAX_TITLE_LENGTH) throw new IllegalArgumentException("Title too long. Maximum length is " + MAX_TITLE_LENGTH);
-
-        this.title = title;
-        this.price = price;
-        this.categories.addAll(categories);
+        this.title = validateTitle(title);
+        this.price = validatePrice(price);
+        this.categories.addAll(validateCategories(categories));
         this.createdAt = createdAt;
         this.materialsUrl = materialsUrl;
         this.precedingCourse = precedingCourse;
@@ -125,7 +137,6 @@ public class Course implements Serializable {
     }
 
     public void setTitle(@NonNull @lombok.NonNull String title) {
-        if (title.length() > MAX_TITLE_LENGTH) throw new IllegalArgumentException("Title too long. Maximum length is " + MAX_TITLE_LENGTH);
-        this.title = title;
+        this.title = validateTitle(title);
     }
 }
