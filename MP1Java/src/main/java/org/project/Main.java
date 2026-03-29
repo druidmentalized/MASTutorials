@@ -49,6 +49,8 @@ private void firstRun() {
         "https://www.kernel.org/doc/html/v5.0/process/howto.html"
     );
 
+    IO.println("Data created");
+
     showData();
     persistData();
 }

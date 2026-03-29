@@ -2,42 +2,52 @@ package org.project
 
 import java.math.BigDecimal
 
+private const val EXTENT_FILENAME = "data.json"
+
 fun main() {
-    println("--- Phase 1: Creating Data ---")
+    loadData()
 
-    val basicPricing = Course.Pricing(BigDecimal("9.99"), "USD")
+    if (Course.getExtent().isEmpty()) firstRun()
+    else secondRun()
+}
+
+private fun loadData() {
+    println("\n--- Loading Data ---")
+    runCatching { Course.load(EXTENT_FILENAME) }
+        .onSuccess { println("Data loaded from $EXTENT_FILENAME") }
+        .onFailure { println("No extent was found") }
+}
+
+private fun persistData() {
+    println("\n--- Persisting Data ---")
+    Course.save(EXTENT_FILENAME)
+    println("Data saved to $EXTENT_FILENAME")
+}
+
+private fun firstRun() {
+    println("\n--- Creating Data ---")
     val intro = Course(
-        title = "Kotlin for Java Devs",
-        categories = listOf("Programming", "JVM"),
-        pricing = basicPricing
+        title = "How to contribute to open-source",
+        pricing = BigDecimal("9.99"),
+        categories = listOf("Programming", "Architecture")
     )
 
-    val advanced = Course.createNext(
+    Course.createNext(
         previous = intro,
-        title = "Advanced Kotlin Patterns",
-        pricing = basicPricing.copy(amount = BigDecimal("49.99"))
+        title = "How to contribute to Linux Kernel",
+        pricing = BigDecimal("49.99"),
+        materialsUrl = "https://www.kernel.org/doc/html/v5.0/process/howto.html"
     )
 
-    println("\n--- Phase 2: Showing Data ---")
+    println("Data created")
 
-    println(intro)
-    println(advanced)
+    showData()
+    persistData()
+}
 
-    println("Current Extent Size: ${Course.getExtent().size}")
+private fun secondRun() = showData()
 
-    println("\n--- Phase 3: Persisting to Disk ---")
-    val fileName = "courses.json"
-    Course.save(fileName)
-    println("Data saved to $fileName")
-
-    println("\n--- Phase 4: Clearing Memory ---")
-    Course.clearExtent()
-    println("Extent cleared. Current Size: ${Course.getExtent().size}")
-
-    println("\n--- Phase 5: Loading from Disk ---")
-    Course.load(fileName)
-    val loadedExtent = Course.getExtent()
-    println("Data restored. Current Size: ${loadedExtent.size}")
-
-    loadedExtent.forEach { println(" - Found: ${it.title} (Free: ${it.isFree})") }
+private fun showData() {
+    println("\n--- Showing Data ---")
+    Course.getExtent().forEach(::println)
 }
