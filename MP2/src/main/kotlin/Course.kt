@@ -21,7 +21,13 @@ data class Course(
         if (_tags.add(tag)) tag.addCourse(this)
     }
 
+    fun removeTag(tag: Tag) {
+        if (_tags.remove(tag)) tag.removeCourse(this)
+    }
+
     fun addEnrollment(enrollment: Enrollment) = _enrollments.add(enrollment)
+
+    fun removeEnrollment(enrollment: Enrollment) = _enrollments.remove(enrollment)
 
     fun enrollLearner(learner: Learner) = Enrollment(this, learner)
 
@@ -30,6 +36,8 @@ data class Course(
         _modules += module
         return module
     }
+
+    fun removeModule(module: Module) = _modules.remove(module)
 
     inner class Module internal constructor(val title: String) {
         val course = this@Course
@@ -47,5 +55,7 @@ data class Course(
             _materials[url] = newMaterial
             return newMaterial
         }
+
+        fun removeMaterial(url: String) = _materials.remove(url)
     }
 }

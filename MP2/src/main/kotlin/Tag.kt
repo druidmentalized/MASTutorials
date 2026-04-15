@@ -10,4 +10,8 @@ data class Tag(
     fun addCourse(course: Course) {
         if (_courses.add(course)) course.addTag(this)
     }
+
+    fun removeCourse(course: Course) {
+        if (_courses.remove(course)) course.removeTag(this)
+    }
 }

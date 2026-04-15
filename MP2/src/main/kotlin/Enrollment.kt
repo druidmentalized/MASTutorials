@@ -16,4 +16,9 @@ data class Enrollment(
     }
 
     val daysSpent: Long? get() = completedAt?.let { ChronoUnit.DAYS.between(enrolledAt, it) }
+
+    fun remove() {
+        course.removeEnrollment(this)
+        learner.removeEnrollment(this)
+    }
 }

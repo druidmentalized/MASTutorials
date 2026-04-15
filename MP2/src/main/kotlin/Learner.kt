@@ -13,4 +13,5 @@ data class Learner(
 
     fun enrollToCourse(course: Course) = Enrollment(course, this)
     fun addEnrollment(enrollment: Enrollment) = _enrollments.add(enrollment)
+    fun removeEnrollment(enrollment: Enrollment) = _enrollments.remove(enrollment)
 }
