@@ -4,3 +4,5 @@ plugins {
 rootProject.name = "MAS"
 include("MP1")
 include("MP1Java")
+
+include("MP2")
