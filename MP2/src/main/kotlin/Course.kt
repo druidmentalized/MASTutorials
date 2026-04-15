@@ -30,7 +30,9 @@ class Course(
         require(enrollment.course == this) { "This enrollment belongs to ${enrollment.course}, you can not assign it there" }
         _enrollments.add(enrollment)
     }
-    internal fun removeEnrollment(enrollment: Enrollment) = _enrollments.remove(enrollment)
+    internal fun removeEnrollment(enrollment: Enrollment) {
+        if (_enrollments.remove(enrollment)) _enrollments.remove(enrollment)
+    }
 
     fun enrollLearner(learner: Learner) = Enrollment(this, learner)
 

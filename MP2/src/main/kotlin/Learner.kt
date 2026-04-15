@@ -18,5 +18,7 @@ class Learner(
         _enrollments.add(enrollment)
     }
 
-    internal fun removeEnrollment(enrollment: Enrollment) = _enrollments.remove(enrollment)
+    internal fun removeEnrollment(enrollment: Enrollment) {
+        if (_enrollments.remove(enrollment)) enrollment.remove();
+    }
 }
