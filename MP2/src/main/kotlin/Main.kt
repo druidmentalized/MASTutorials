@@ -2,6 +2,8 @@ package org.project
 
 import java.math.BigDecimal
 import java.time.LocalDateTime
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 
 const val KOTLIN_FUNDAMENTALS = "Kotlin Fundamentals"
 const val JAVA_BASICS = "Java Basics"
@@ -34,7 +36,7 @@ fun testAssociationClassEnrollment() {
 }
 
 fun testCompositionCreation() {
-    println("=== ASSOCIATION 1: Composition (Course ◆→ Module) ===")
+    println("=== ASSOCIATION 1: Composition (Course ◆-> Module) ===")
 
     val course = Course(KOTLIN_FUNDAMENTALS, BigDecimal("49.99"))
     val basics = course.createModule("Basics")
@@ -47,7 +49,7 @@ fun testCompositionCreation() {
 }
 
 fun testCompositionRemoval() {
-    println("=== ASSOCIATION 1 REMOVAL: Composition (Course ◆→ Module) ===")
+    println("=== ASSOCIATION 1 REMOVAL: Composition (Course ◆-> Module) ===")
 
     val course = Course(KOTLIN_FUNDAMENTALS, BigDecimal("49.99"))
     val basics = course.createModule("Basics")
@@ -68,8 +70,8 @@ fun testQualifiedAssociationCreation() {
     val urlIntro = "https://kotlin.org/intro"
     val urlVideo = "https://kotlin.org/video"
 
-    module.addMaterial(urlIntro, false, 1.5)
-    module.addMaterial(urlVideo, true, 2.0)
+    module.addMaterial(urlIntro, false, 90.minutes)
+    module.addMaterial(urlVideo, true, 2.hours)
 
     println("Lookup by url '$urlIntro': containsVideo=${module.materials[urlIntro]?.containsVideo}")
     println("Lookup by url '$urlVideo': containsVideo=${module.materials[urlVideo]?.containsVideo}")
@@ -77,7 +79,7 @@ fun testQualifiedAssociationCreation() {
     val mat = module.materials[urlIntro]!!
     println("mat.module.title = '${mat.module.title}'  (back-reference to module)")
 
-    module.addMaterial(urlIntro, true, 0.5)
+    module.addMaterial(urlIntro, true, 30.minutes)
     println("After overwrite: '$urlIntro' containsVideo=${module.materials[urlIntro]?.containsVideo}, total materials=${module.materials.size}")
     println()
 }
@@ -90,8 +92,8 @@ fun testQualifiedAssociationRemoval() {
     val urlIntro = "https://kotlin.org/intro"
     val urlVideo = "https://kotlin.org/video"
 
-    module.addMaterial(urlIntro, false, 1.5)
-    module.addMaterial(urlVideo, true, 2.0)
+    module.addMaterial(urlIntro, false, 90.minutes)
+    module.addMaterial(urlVideo, true, 2.hours)
 
     println("Before removal: ${module.materials.size} materials — ${module.materials.keys}")
     module.removeMaterial(urlIntro)
@@ -100,7 +102,7 @@ fun testQualifiedAssociationRemoval() {
 }
 
 fun testManyToCourseTagsCreation() {
-    println("=== ASSOCIATION 3: Many-to-Many (Course ↔ Tag) ===")
+    println("=== ASSOCIATION 3: Many-to-Many (Course <-> Tag) ===")
 
     val courseKotlin = Course(KOTLIN_FUNDAMENTALS, BigDecimal("49.99"))
     val courseJava = Course(JAVA_BASICS, BigDecimal("39.99"))
@@ -127,7 +129,7 @@ fun testManyToCourseTagsCreation() {
 }
 
 fun testManyToCourseTagsRemoval() {
-    println("=== ASSOCIATION 3 REMOVAL: Many-to-Many (Course ↔ Tag) ===")
+    println("=== ASSOCIATION 3 REMOVAL: Many-to-Many (Course <-> Tag) ===")
 
     val courseKotlin = Course(KOTLIN_FUNDAMENTALS, BigDecimal("49.99"))
     val courseJava = Course(JAVA_BASICS, BigDecimal("39.99"))
@@ -146,7 +148,7 @@ fun testManyToCourseTagsRemoval() {
 }
 
 fun testAssociationClassEnrollmentCreation() {
-    println("=== ASSOCIATION 4: Association Class (Course ↔ Learner via Enrollment) ===")
+    println("=== ASSOCIATION 4: Association Class (Course <-> Learner via Enrollment) ===")
 
     val course = Course(KOTLIN_FUNDAMENTALS, BigDecimal("49.99"))
     val alice = Learner("Alice", true, "alice@example.com")
@@ -177,7 +179,7 @@ fun testAssociationClassEnrollmentCreation() {
 }
 
 fun testAssociationClassEnrollmentRemoval() {
-    println("=== ASSOCIATION 4 REMOVAL: Association Class (Course ↔ Learner via Enrollment) ===")
+    println("=== ASSOCIATION 4 REMOVAL: Association Class (Course <-> Learner via Enrollment) ===")
 
     val course = Course(KOTLIN_FUNDAMENTALS, BigDecimal("49.99"))
     val alice = Learner("Alice", true)

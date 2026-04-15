@@ -1,6 +1,6 @@
 package org.project
 
-data class Tag(
+class Tag(
     val name: String,
     val description: String,
 ) {

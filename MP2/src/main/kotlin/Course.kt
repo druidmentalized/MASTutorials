@@ -2,8 +2,9 @@ package org.project
 
 import java.math.BigDecimal
 import java.time.LocalDateTime
+import kotlin.time.Duration
 
-data class Course(
+class Course(
     var title: String,
     var pricing: BigDecimal,
     val createdAt: LocalDateTime = LocalDateTime.now(),
@@ -25,9 +26,11 @@ data class Course(
         if (_tags.remove(tag)) tag.removeCourse(this)
     }
 
-    fun addEnrollment(enrollment: Enrollment) = _enrollments.add(enrollment)
-
-    fun removeEnrollment(enrollment: Enrollment) = _enrollments.remove(enrollment)
+    internal fun addEnrollment(enrollment: Enrollment) {
+        require(enrollment.course == this) { "This enrollment belongs to ${enrollment.course}, you can not assign it there" }
+        _enrollments.add(enrollment)
+    }
+    internal fun removeEnrollment(enrollment: Enrollment) = _enrollments.remove(enrollment)
 
     fun enrollLearner(learner: Learner) = Enrollment(this, learner)
 
@@ -48,7 +51,7 @@ data class Course(
         fun addMaterial(
             url: String,
             containsVideo: Boolean,
-            estimatedStudyTime: Double,
+            estimatedStudyTime: Duration,
             createdAt: LocalDateTime = LocalDateTime.now()
         ): Material {
             val newMaterial = Material(url, containsVideo, estimatedStudyTime, this, createdAt)

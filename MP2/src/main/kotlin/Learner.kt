@@ -2,7 +2,7 @@ package org.project
 
 import java.time.LocalDateTime
 
-data class Learner(
+class Learner(
     val name: String,
     var isVip: Boolean = false,
     val email: String? = null,
@@ -12,6 +12,11 @@ data class Learner(
     val enrollments: Set<Enrollment> get() = _enrollments
 
     fun enrollToCourse(course: Course) = Enrollment(course, this)
-    fun addEnrollment(enrollment: Enrollment) = _enrollments.add(enrollment)
-    fun removeEnrollment(enrollment: Enrollment) = _enrollments.remove(enrollment)
+
+    internal fun addEnrollment(enrollment: Enrollment) {
+        require(enrollment.learner == this) { "This learner belongs to ${enrollment.learner}, you can not assign it there" }
+        _enrollments.add(enrollment)
+    }
+
+    internal fun removeEnrollment(enrollment: Enrollment) = _enrollments.remove(enrollment)
 }
