@@ -1,6 +1,6 @@
 package org.project.multi.aspect
 
-import org.project.course.availability.Availability
+import org.project.multi.aspect.availability.Availability
 import org.project.multi.aspect.place.Place
 
 class Course(
