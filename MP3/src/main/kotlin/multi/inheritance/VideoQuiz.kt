@@ -9,6 +9,12 @@ data class VideoQuiz(
     override val passThreshold: Double,
     val isInteractive: Boolean
 ) : Playable, Evaluable {
+    override fun info() {
+        super<Playable>.info()
+        println("and")
+        super<Evaluable>.info()
+    }
+
     override fun play() {
         val interactivity = if (isInteractive) "interactive" else "non-interactive"
         println("Playing $interactivity video quiz...")

@@ -1,3 +1,3 @@
 package org.project.multi.aspect.place
 
-class LiveCourse(val address: String) : Place
+data class LiveCourse(val address: String) : Place

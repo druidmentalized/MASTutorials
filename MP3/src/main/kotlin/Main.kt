@@ -4,6 +4,7 @@ import org.project.abstractclass.EmailNotification
 import org.project.abstractclass.SMSNotification
 import org.project.dynamic.PremiumSubscription
 import org.project.dynamic.Subscription
+import org.project.dynamic.toPremium
 import org.project.dynamic.toTrial
 import org.project.multi.aspect.Course
 import org.project.multi.aspect.availability.FreeCourse
@@ -17,14 +18,20 @@ import org.project.overlapping.InstructorRole
 import org.project.overlapping.Person
 import org.project.overlapping.StudentRole
 import java.math.BigDecimal
+import java.time.LocalDate
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 fun main() {
+    separator("Abstract Class")
     showcaseAbstractClass()
+    separator("Overlapping")
     showcaseOverlapping()
+    separator("Multi-Inheritance")
     showcaseMultiInheritance()
+    separator("Multi-Aspect")
     showcaseMultiAspect()
+    separator("Dynamic")
     showcaseDynamic()
 }
 
@@ -53,16 +60,20 @@ fun showcaseOverlapping() {
 fun showcaseMultiInheritance() {
     val videoMaterial = VideoMaterial("Programming", 20.minutes)
     println(videoMaterial)
+    videoMaterial.info()
     videoMaterial.play()
 
     val quizMaterial = QuizMaterial("Programming", 67.0)
     println(quizMaterial)
+    quizMaterial.info()
     println(quizMaterial.evaluate())
 
-    val videoQuiz = VideoQuiz("Video Quiz", 15.minutes + 25.seconds,69.0, true)
+    val videoQuiz = VideoQuiz("Video Quiz", 15.minutes + 25.seconds, 69.0, true)
     println(videoQuiz)
+    videoQuiz.info()
     videoQuiz.play()
     println(videoQuiz.evaluate())
+
 }
 
 fun showcaseMultiAspect() {
@@ -99,6 +110,18 @@ fun showcaseMultiAspect() {
 fun showcaseDynamic() {
     var subscription: Subscription = PremiumSubscription()
     println(subscription.describe())
-    subscription = subscription.toTrial()
+
+    subscription = subscription.toTrial(LocalDate.now().plusDays(7))
     println(subscription.describe())
+
+    subscription = subscription.toPremium(22)
+    println(subscription.describe())
+}
+
+fun separator(title: String) {
+    println()
+
+    println("============== $title ==============")
+
+    println()
 }
