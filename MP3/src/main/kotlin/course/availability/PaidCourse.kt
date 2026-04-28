@@ -1,4 +1,4 @@
-package org.project
+package org.project.course.availability
 
 import java.math.BigDecimal
 
