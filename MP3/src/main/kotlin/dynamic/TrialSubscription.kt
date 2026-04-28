@@ -6,6 +6,5 @@ class TrialSubscription(
     val endDate: LocalDate = LocalDate.now().plusDays(14),
     privileges: List<String>? = null
 ) : Subscription(privileges) {
-    fun toPremium(purchaseStreak: Int?): PremiumSubscription =
-        purchaseStreak?.let { PremiumSubscription(it) } ?: PremiumSubscription()
+    override fun describe(): String = "This subscription gives only limited access and would unfortunately end at $endDate."
 }

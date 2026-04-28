@@ -1,10 +1,11 @@
 package org.project.multi.inheritance
 
 import kotlin.random.Random
+import kotlin.time.Duration
 
-class VideoQuiz(
+data class VideoQuiz(
     override val theme: String,
-    override val videoLength: Double,
+    override val videoLength: Duration,
     override val passThreshold: Double,
     val isInteractive: Boolean
 ) : Playable, Evaluable {
