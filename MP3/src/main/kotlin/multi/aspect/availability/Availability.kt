@@ -1,3 +1,3 @@
 package org.project.multi.aspect.availability
 
-interface Availability
+abstract class Availability

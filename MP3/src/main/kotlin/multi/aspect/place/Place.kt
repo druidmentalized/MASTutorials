@@ -1,3 +1,3 @@
 package org.project.multi.aspect.place
 
-interface Place
+abstract class Place
