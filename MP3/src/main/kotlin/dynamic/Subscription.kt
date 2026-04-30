@@ -14,7 +14,7 @@ abstract class Subscription(privileges: List<String>?) {
 }
 
 fun Subscription.toPremium(purchaseStreak: Int? = null): PremiumSubscription =
-    purchaseStreak?.let { PremiumSubscription(it, this.privileges) } ?: PremiumSubscription(privileges = this.privileges)
+    purchaseStreak?.let { PremiumSubscription(this, it) } ?: PremiumSubscription(this)
 
 fun Subscription.toTrial(endDate: LocalDate? = null): TrialSubscription =
-    endDate?.let { TrialSubscription(it, this.privileges) } ?: TrialSubscription(privileges = this.privileges)
+    endDate?.let { TrialSubscription(this, it) } ?: TrialSubscription(this)

@@ -77,34 +77,32 @@ fun showcaseMultiInheritance() {
 }
 
 fun showcaseMultiAspect() {
-    val freeLiveCourse = Course(
+    val freeLiveCourse = FreeCourse(
+        "Polish Gardeners Association",
         "Gardening for the Handyman",
-        availability = FreeCourse("Polish Gardeners Association"),
-        place = LiveCourse("Krakowskie Przedmieście 48/50, 00-071 Warszawa")
+        LiveCourse("Krakowskie Przedmieście 48/50, 00-071 Warszawa")
     )
 
-    val freeOnlineCourse = Course(
+    val freeOnlineCourse = FreeCourse(
+        "Binance",
         "Cryptocurrencies for still non-scammed",
-        availability = FreeCourse("Binance"),
-        place = OnlineCourse("https://www.youtube.com/watch?v=dQw4w9WgXcQ")
+        OnlineCourse("https://www.youtube.com/watch?v=dQw4w9WgXcQ")
     )
 
-    val paidLiveCourse = Course(
+    val paidLiveCourse = PaidCourse(
+        BigDecimal(16000),
         "F1 Racing Essentials with Hands-On Practice",
-        availability = PaidCourse(BigDecimal(16000)),
-        place = LiveCourse("Autodromo Nazionale Monza, Italy")
+        LiveCourse("Autodromo Nazionale Monza, Italy")
     )
 
-    val paidOnlineCourse = Course(
+    val paidOnlineCourse = PaidCourse(
+        BigDecimal(1200),
         "AWS Bedrock in deep",
-        availability = PaidCourse(BigDecimal(1200)),
-        place = OnlineCourse("https://www.udemy.com/course/aws-bedrock-in-deep/")
+        OnlineCourse("https://www.udemy.com/course/aws-bedrock-in-deep/")
     )
 
-    println(freeLiveCourse)
-    println(freeOnlineCourse)
-    println(paidLiveCourse)
-    println(paidOnlineCourse)
+    val courses: List<Course> = listOf(freeLiveCourse, freeOnlineCourse, paidLiveCourse, paidOnlineCourse)
+    courses.forEach { println(it.title) }
 }
 
 fun showcaseDynamic() {
