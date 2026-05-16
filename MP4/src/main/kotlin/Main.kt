@@ -33,10 +33,7 @@ fun testWhateverClass() {
     Materials
         .selectAll()
         .map { Material(it[Materials.id].value, it[Materials.url]) }
-        .forEach {
-            println(it)
-            it.study()
-        }
+        .forEach { it.study() }
 }
 
 fun testBasicRelationship() {
@@ -62,7 +59,7 @@ fun testBasicRelationship() {
             )
         }.forEach {
             it.summarize()
-            it.courseModules.forEach { it.describe() }
+            it.courseModules.forEach { module -> module.describe() }
         }
 }
 
@@ -82,7 +79,7 @@ fun testInheritance() {
         .forEach {
             when (it) {
                 is Lecturer -> it.teach()
-                else -> it.greet()
+                is User -> it.greet()
             }
         }
 }
