@@ -57,7 +57,8 @@ fun testBasicRelationship() {
                     )
                 }
             )
-        }.forEach {
+        }
+        .forEach {
             it.summarize()
             it.courseModules.forEach { module -> module.describe() }
         }
