@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static java.lang.IO.println;
@@ -24,10 +25,15 @@ public class Course {
     private String title;
 
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-    private List<CourseModule> modules;
+    private List<CourseModule> modules = new ArrayList<>();
 
     public Course(String title) {
         this.title = title;
+    }
+
+    public void addModule(CourseModule module) {
+        modules.add(module);
+        module.setCourse(this);
     }
 
     public void summarize() {

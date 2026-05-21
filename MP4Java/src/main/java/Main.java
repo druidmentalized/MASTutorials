@@ -32,9 +32,9 @@ void testBasicRelationship() {
         session.beginTransaction();
 
         var course = new Course("Kotlin for Beginners");
+        course.addModule(new CourseModule("Introduction"));
+        course.addModule(new CourseModule("Kotlin DSL"));
         session.persist(course);
-        session.persist(new CourseModule("Introduction", course));
-        session.persist(new CourseModule("Kotlin DSL", course));
 
         session
             .createSelectionQuery("from Course c", Course.class)

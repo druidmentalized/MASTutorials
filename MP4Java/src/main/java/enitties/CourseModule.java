@@ -25,9 +25,8 @@ public class CourseModule {
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
-    public CourseModule(String name, Course course) {
+    public CourseModule(String name) {
         this.name = name;
-        this.course = course;
     }
 
     public void describe() {
