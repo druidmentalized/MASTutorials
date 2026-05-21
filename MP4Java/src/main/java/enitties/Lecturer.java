@@ -2,23 +2,28 @@ package enitties;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import lombok.AllArgsConstructor;
+import jakarta.persistence.PrimaryKeyJoinColumn;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
 
 import static java.lang.IO.println;
 
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
-@Slf4j
 @Entity
+@Table(name = "Lecturers")
+@PrimaryKeyJoinColumn(name = "user_id")
 public class Lecturer extends User {
-    @Column(unique = true)
+    @Column(nullable = false)
     private String specialization;
+
+    public Lecturer(String name, String specialization) {
+        super(name);
+        this.specialization = specialization;
+    }
 
     public void teach() {
         greet();

@@ -5,8 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import lombok.extern.slf4j.Slf4j;
-
 import static java.lang.IO.println;
 
 @Getter
@@ -14,16 +12,19 @@ import static java.lang.IO.println;
 @NoArgsConstructor
 @Entity
 @Table(name = "Materials")
-@Slf4j
 public class Material {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "module_id")
-    private int id;
+    @Column(name = "material_id")
+    private Integer id;
 
     @Column(nullable = false)
     private String url;
+
+    public Material(String url) {
+        this.url = url;
+    }
 
     public void study() {
         println("Study material at: " + url);

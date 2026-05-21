@@ -34,7 +34,7 @@
         <!-- Full names the annotated entity class -->
         <mapping class="enitties.Material"/>
         <mapping class="enitties.Course"/>
-        <mapping class="enitties.Module"/>
+        <mapping class="enitties.CourseModule"/>
         <mapping class="enitties.User"/>
         <mapping class="enitties.Lecturer"/>
     </session-factory>
