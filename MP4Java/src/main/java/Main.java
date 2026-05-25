@@ -1,4 +1,4 @@
-import enitties.*;
+import entities.*;
 import providers.SessionProvider;
 
 import static java.lang.IO.println;

@@ -32,11 +32,11 @@
         <property name="hibernate.generate_statistics">false</property>
 
         <!-- Full names the annotated entity class -->
-        <mapping class="enitties.Material"/>
-        <mapping class="enitties.Course"/>
-        <mapping class="enitties.CourseModule"/>
-        <mapping class="enitties.User"/>
-        <mapping class="enitties.Lecturer"/>
+        <mapping class="entities.Material"/>
+        <mapping class="entities.Course"/>
+        <mapping class="entities.CourseModule"/>
+        <mapping class="entities.User"/>
+        <mapping class="entities.Lecturer"/>
     </session-factory>
 
 </hibernate-configuration>

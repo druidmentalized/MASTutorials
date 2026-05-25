@@ -1,4 +1,4 @@
-package enitties;
+package entities;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -11,22 +11,25 @@ import static java.lang.IO.println;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "Users")
-@Inheritance(strategy = InheritanceType.JOINED)
-public class User {
+@Table(name = "Modules")
+public class CourseModule {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "user_id")
+    @Column(name = "module_id")
     private Integer id;
 
     @Column(nullable = false)
     private String name;
 
-    public User(String name) {
+    @ManyToOne
+    @JoinColumn(name = "course_id", nullable = false)
+    private Course course;
+
+    public CourseModule(String name) {
         this.name = name;
     }
 
-    public void greet() {
-        println("Hello, my name is " + name + "!");
+    public void describe() {
+        println("This module will tell you about " + name);
     }
 }
