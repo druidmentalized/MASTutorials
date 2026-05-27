@@ -1,11 +1,34 @@
 = User Requirements
 
-The following user stories define the core functional requirements of the system from the perspective of its stakeholders.
+EduNexus is a course management platform for managing educational processes of students and instructors. It manages course catalogs, schedules and provides courses delivery, controls student enrollment and grading, and assigns instructors. The system supports both live and online course delivery for both free and paid courses. Overall, the system supports flexible operations of schools with different course formats and pricing policies without depending on a particular semester structure.
 
-+ As a _[role]_, I want to _[goal]_, so that _[benefit]_.
-+ As a _[role]_, I want to _[goal]_, so that _[benefit]_.
-+ As a _[role]_, I want to _[goal]_, so that _[benefit]_.
-+ As a _[role]_, I want to _[goal]_, so that _[benefit]_.
-+ As a _[role]_, I want to _[goal]_, so that _[benefit]_.
-+ As a _[role]_, I want to _[goal]_, so that _[benefit]_.
-+ As a _[role]_, I want to _[goal]_, so that _[benefit]_.
+Users in this domain include people who are registered in EduNexus system. Each user stores his/her full name, e-mail, and registration date. Users may have a role of Student and/or Instructor. That implies that any user must be assigned at least one role. Accounts that have no roles are not supported. In addition, Students store VIP membership flag and their optional personal goal. The system can compute the GPA of a student as the average of grades he/she received from all completed courses. The system can suggest follow-up courses by tracing the prerequisite relationship in the catalog. Only successfully completed courses are considered for that.
+
+In addition to common attributes, instructors store their rating. The system tracks instructors' qualification in teaching particular courses independently from the assignment of the course to an instructor. This implies that each instructor could be qualified to teach several courses but currently teach just one of them.
+
+A Course is an educational offering in the school catalog. A course stores its title, creation date, and one or more categories describing its area. Titles of all courses should be limited by 100 characters which is a constant value across the system.
+Courses are categorized by two main attributes independently from each other. The first attribute describes delivery of a course: Online or Live. The digital version stores the URL of an external site where it takes place. The on-site one stores the address where it is held physically. The second attribute describes the course pricing model: Free or Paid. Free courses store the name of a sponsor, while paid the information about pricing. Therefore, all courses are divided into four types: Online-Free, Online-Paid, Live-Free, and Live-Paid. The Course entity is abstract since the type of Course should be specified by both Delivery Type and Pricing Type attributes. These two attributes determine one concrete Course type.
+
+A course can precede other courses and provide their learners with a learning sequence. A course cannot precede itself and other courses preceding this course. Follow-up courses can be created using overloaded methods. There are two variants of creation process: one requires only a course title and the other accepts additional categories.
+
+An important feature of a course is the ability to generate an estimate, based on the materials that are used in modules. A course estimate includes the complete list of self-study materials and the estimated study time required to learn them. This is used to get a better understanding of the workload before the actual course starts.
+
+Every course can be tagged. Tagging consists of the tag name and the description of the purpose that it is created for. A tag can be applied to several courses and a course can have multiple tags.
+
+A course consists of modules, which represent curricular parts. Every module has a title and the order number to define its sequence. The deletion of the parent course causes deleting all modules. Moreover, every module has a list of materials and can access each by the URL of material. In turn, a material is a resource that is used in independent self-study. It stores its URL and the indication whether it contains video or not, the estimated study time, and the creation date.
+
+A Course Run is a scheduled instance of a course where a group of students is instructed by a particular instructor within a particular time period. Every course can have multiple runs during its life cycle. Past runs are stored for historical purposes. Admin can create a new run for any existing course by specifying the instructor, start date, the weekly recurrent schedule (start and finish dates and days of week of sessions), room, and group limit (maximum group size). By default, the group capacity is set to 20. For each run, it is necessary to specify its start date and optional end date (no end date means an ongoing run). Also, a run is characterized by its recurrent weekly schedule which includes start date, finish date, and days of the week when sessions take place. Only live runs need to specify the room number. It is impossible to change any information about schedule of a run after creating it.
+
+Several rules are to be respected before course run can be created. It is necessary to ensure that there is at least one qualified instructor available for teaching the course. The instructor cannot be assigned to two course runs that occur at the same time. In addition, two live runs cannot be arranged in one room at the same time. It is possible to have several course runs managed by one instructor at a time. At the same time, each run has exactly one instructor teaching it. The success rate of a run can be calculated as a percentage of enrolled students whose grades meet the system-wide passing threshold.
+
+When a student joins a course run, an Enrollment record is created capturing the relationship between that student and that run. Enrollments mean that the Student participates in the particular run. However, a student can participate only before or on the start date but not later. Each course run can include one or more enrolled students while a student can enroll into many course runs at once. An enrollment is characterized by two grades: the grades acquired in the course and exams. Both grades are represented as lists of numbers in the 0-5 range inclusive.
+
+The final grade of an enrollment is calculated automatically as the following algorithm. First, all regular grades in each run are averaged into a single number. Then, the obtained number is averaged with each exam grade with equivalent weight outputting the final mark. A student passes a course run if the final grade is greater or equal to the system-wide passing threshold equal to 3.
+
+== Methods
++ An administrator should be able to create a new course run for a given course, assigning an instructor and defining the schedule.
++ A student should be able to enroll in a course run, subject to the date and capacity constraints.
++ The system should be able to calculate a student's overall GPA as the average final grade across all completed enrollments.
++ The system should be able to calculate the success rate of a course run as the proportion of enrolled students who passed.
++ The system should be able to suggest follow-up courses to a student based on the prerequisite relationships of their successfully completed courses.
++ The system should be able to prepare a course estimate by collecting all self-study materials from a course's modules along with the total aggregated estimated study time.
