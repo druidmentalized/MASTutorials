@@ -1,0 +1,21 @@
+package mas.finalproject.persistence.tables.course
+
+import org.jetbrains.exposed.v1.core.ReferenceOption
+import org.jetbrains.exposed.v1.core.dao.id.IntIdTable
+import org.jetbrains.exposed.v1.datetime.*
+
+object Courses : IntIdTable("course") {
+    const val MAX_TITLE_LENGTH = 100;
+
+    val title = varchar("title", MAX_TITLE_LENGTH)
+    val createdAt = date("createdAt")
+    val preceding = reference("preceding_id", Courses, onDelete = ReferenceOption.SET_NULL).nullable()
+
+    val availability = enumerationByName("availability", 255, CourseAvailability::class)
+    val sponsoredBy = varchar("sponsored_by", 255).nullable()
+    val pricing = decimal("pricing", 10, 2).nullable()
+
+    val place = enumerationByName("place", 255, CoursePlace::class)
+    val platformUrl = varchar("platform_url", 255).nullable()
+    val address = varchar("address", 255).nullable()
+}

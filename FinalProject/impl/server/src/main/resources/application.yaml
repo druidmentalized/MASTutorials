@@ -7,3 +7,9 @@ ktor:
       - mas.finalproject.plugins.HtmlDslKt.configureHtmlDsl
       - mas.finalproject.plugins.ExposedKt.configureExposed
       - mas.finalproject.plugins.RoutingKt.configureRouting
+
+db:
+  url: "jdbc:h2:file:./FinalProject/impl/data/h2.mv.db"
+  driver: "org.h2.Driver"
+  user: "sa"
+  password: ""

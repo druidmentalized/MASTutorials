@@ -1,12 +1,32 @@
 package mas.finalproject.plugins
 
 import io.ktor.server.application.*
-import org.jetbrains.exposed.v1.r2dbc.R2dbcDatabase
+import io.ktor.server.config.*
+import kotlinx.serialization.Serializable
+import mas.finalproject.persistence.tables.course.Courses
+import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.SchemaUtils
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+
+@Serializable
+data class DatabaseConfig (
+    val url: String,
+    val driver: String,
+    val user: String,
+    val password: String
+)
 
 fun Application.configureExposed() {
-    val database = R2dbcDatabase.connect(
-        url = "r2dbc:h2:file:///./FinalProject/h2/db",
-        user = "root",
-        password = "",
+    val config = property<DatabaseConfig>("database")
+
+    Database.connect(
+        url = config.url,
+        driver = config.driver,
+        user = config.user,
+        password = config.password
     )
+
+    transaction {
+        SchemaUtils.create(Courses, inBatch = true)
+    }
 }
