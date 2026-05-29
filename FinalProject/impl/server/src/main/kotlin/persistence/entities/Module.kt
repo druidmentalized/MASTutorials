@@ -1,5 +1,6 @@
 package mas.finalproject.persistence.entities
 
+import mas.finalproject.persistence.entities.course.Course
 import mas.finalproject.persistence.tables.Modules
 import mas.finalproject.persistence.tables.ModulesMaterials
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
