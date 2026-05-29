@@ -11,5 +11,5 @@ class Tag(id: EntityID<Int>) : IntEntity(id) {
 
     var name by Tags.name
     var description by Tags.description
-    var courses by Course via CoursesTags
+    val courses by Course via CoursesTags
 }

@@ -1,0 +1,18 @@
+package mas.finalproject.persistence.entities
+
+import mas.finalproject.persistence.tables.Modules
+import mas.finalproject.persistence.tables.ModulesMaterials
+import org.jetbrains.exposed.v1.core.dao.id.EntityID
+import org.jetbrains.exposed.v1.dao.IntEntity
+import org.jetbrains.exposed.v1.dao.IntEntityClass
+
+class Module(id: EntityID<Int>) : IntEntity(id) {
+    companion object : IntEntityClass<Module>(Modules)
+
+    var title by Modules.title
+    var position by Modules.position
+    var course by Course referencedOn Modules.courseId
+    val materials by Material via ModulesMaterials
+
+    fun byMaterialUrl(url: String): Material? = materials.find { it.url == url }
+}

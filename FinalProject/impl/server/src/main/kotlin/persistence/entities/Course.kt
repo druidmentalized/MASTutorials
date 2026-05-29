@@ -1,11 +1,12 @@
 package mas.finalproject.persistence.entities
 
 import mas.finalproject.persistence.tables.CoursesTags
-import mas.finalproject.persistence.tables.course.CourseAvailability.FREE
-import mas.finalproject.persistence.tables.course.CourseAvailability.PAID
-import mas.finalproject.persistence.tables.course.CoursePlace.LIVE
-import mas.finalproject.persistence.tables.course.CoursePlace.ONLINE
-import mas.finalproject.persistence.tables.course.Courses
+import mas.finalproject.persistence.tables.Modules
+import mas.finalproject.persistence.tables.courses.CourseAvailability.FREE
+import mas.finalproject.persistence.tables.courses.CourseAvailability.PAID
+import mas.finalproject.persistence.tables.courses.CoursePlace.LIVE
+import mas.finalproject.persistence.tables.courses.CoursePlace.ONLINE
+import mas.finalproject.persistence.tables.courses.Courses
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.dao.IntEntity
 import org.jetbrains.exposed.v1.dao.IntEntityClass
@@ -22,9 +23,10 @@ class Course(id: EntityID<Int>) : IntEntity(id) {
 
     var title by Courses.title
     var createdAt by Courses.createdAt
-    var preceding by Course optionalReferencedOn Courses.preceding
-    val followUps by Course optionalReferrersOn Courses.preceding
-    var tags by Tag via CoursesTags
+    var preceding by Course optionalReferencedOn Courses.precedingId
+    val followUps by Course optionalReferrersOn Courses.precedingId
+    val tags by Tag via CoursesTags
+    val modules by Module referrersOn Modules.courseId
 
     var availability by Courses.availability
     var sponsoredBy by Courses.sponsoredBy
