@@ -3,7 +3,7 @@ ktor:
     port: 8080
   application:
     modules:
-      - mas.finalproject.SerializationKt.configureSerialization
-      - mas.finalproject.HtmlDslKt.configureHtmlDsl
-      - mas.finalproject.ExposedKt.configureExposed
-      - mas.finalproject.RoutingKt.configureRouting
+      - mas.finalproject.plugins.SerializationKt.configureSerialization
+      - mas.finalproject.plugins.HtmlDslKt.configureHtmlDsl
+      - mas.finalproject.plugins.ExposedKt.configureExposed
+      - mas.finalproject.plugins.RoutingKt.configureRouting
