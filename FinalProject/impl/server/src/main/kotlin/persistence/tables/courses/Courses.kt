@@ -1,13 +1,16 @@
 package mas.finalproject.persistence.tables.courses
 
+import kotlinx.datetime.TimeZone.Companion.currentSystemDefault
+import kotlinx.datetime.todayIn
 import mas.finalproject.persistence.entities.course.Course.Companion.MAX_TITLE_LENGTH
 import org.jetbrains.exposed.v1.core.ReferenceOption
 import org.jetbrains.exposed.v1.core.dao.id.IntIdTable
 import org.jetbrains.exposed.v1.datetime.*
+import kotlin.time.Clock
 
 object Courses : IntIdTable("course") {
     val title = varchar("title", MAX_TITLE_LENGTH)
-    val createdAt = date("created_at")
+    val createdAt = date("created_at").default(Clock.System.todayIn(currentSystemDefault()))
     val precedingId = reference("preceding_id", Courses, onDelete = ReferenceOption.SET_NULL).nullable()
 
     val availability = enumerationByName("availability", 255, CourseAvailability::class)

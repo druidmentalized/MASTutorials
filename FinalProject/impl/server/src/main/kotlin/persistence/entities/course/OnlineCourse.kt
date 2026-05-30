@@ -19,5 +19,6 @@ class OnlineCourse(id: EntityID<Int>) : Course(id) {
                 init()
             }
     }
+
     var platformUrl by Courses.platformUrl
 }

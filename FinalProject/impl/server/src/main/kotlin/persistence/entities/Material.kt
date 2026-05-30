@@ -12,6 +12,5 @@ class Material(id: EntityID<Int>) : IntEntity(id) {
     var url by Materials.materialUrl
     var containsVideo by Materials.containsVideo
     var estimatedStudyTime by Materials.estimatedStudyTime
-    var createdAt by Materials.createdAt
     val modules by Module via ModulesMaterials
 }

@@ -1,5 +1,6 @@
 package mas.finalproject.persistence.entities.course
 
+import mas.finalproject.domain.CourseEstimate
 import mas.finalproject.persistence.entities.CourseRun
 import mas.finalproject.persistence.entities.Module
 import mas.finalproject.persistence.entities.Tag
@@ -8,6 +9,7 @@ import mas.finalproject.persistence.tables.CoursesTags
 import mas.finalproject.persistence.tables.Modules
 import mas.finalproject.persistence.tables.Qualifications
 import mas.finalproject.persistence.tables.courses.CourseAvailability
+import mas.finalproject.persistence.tables.courses.CoursePlace
 import mas.finalproject.persistence.tables.courses.CoursePlace.*
 import mas.finalproject.persistence.tables.courses.Courses
 import mas.finalproject.persistence.tables.courses.runs.CoursesRuns
@@ -16,6 +18,9 @@ import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.dao.IntEntity
 import org.jetbrains.exposed.v1.dao.IntEntityClass
 import java.math.BigDecimal.ZERO
+import kotlin.time.Clock
+import kotlinx.datetime.TimeZone.Companion.currentSystemDefault
+import kotlinx.datetime.todayIn
 
 abstract class Course(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<Course>(Courses) {
@@ -47,6 +52,49 @@ abstract class Course(id: EntityID<Int>) : IntEntity(id) {
     var pricing by Courses.pricing
 
     internal var place by Courses.place
+
+    fun prepareCourseEstimate(): CourseEstimate = modules
+        .fold(CourseEstimate(costliness = pricing?.toDouble() ?: 0.0)) { estimateAcc, module ->
+            val materials = module.materials.toList()
+            val moduleTime = materials.sumOf { it.estimatedStudyTime }
+            val newLinks = materials.map { it.url }
+
+            CourseEstimate(
+                costliness = estimateAcc.costliness,
+                moduleCount = estimateAcc.moduleCount + 1,
+                studyTime = estimateAcc.studyTime + moduleTime,
+                materialsLinks = estimateAcc.materialsLinks + newLinks
+            )
+        }
+
+    fun createNext(
+        title: String,
+        place: CoursePlace? = null,
+        availability: CourseAvailability? = null,
+    ): Course {
+        val effectivePlace = place ?: this.place
+        val effectiveAvailability = availability ?: this.availability
+        return when (effectivePlace) {
+            LIVE -> LiveCourse.new {
+                this.title = title
+                this.preceding = this@Course
+                this.createdAt = Clock.System.todayIn(currentSystemDefault())
+                this.availability = effectiveAvailability
+                this.sponsoredBy = this@Course.sponsoredBy
+                this.pricing = this@Course.pricing
+                this.address = (this@Course as? LiveCourse)?.address
+            }
+            ONLINE -> OnlineCourse.new {
+                this.title = title
+                this.preceding = this@Course
+                this.createdAt = Clock.System.todayIn(currentSystemDefault())
+                this.availability = effectiveAvailability
+                this.sponsoredBy = this@Course.sponsoredBy
+                this.pricing = this@Course.pricing
+                this.platformUrl = (this@Course as? OnlineCourse)?.platformUrl
+            }
+        }
+    }
 
     private fun validate() {
         require(title.length <= MAX_TITLE_LENGTH) { "Title cannot be longer than $MAX_TITLE_LENGTH" }
