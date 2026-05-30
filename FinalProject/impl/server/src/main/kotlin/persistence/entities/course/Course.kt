@@ -2,8 +2,10 @@ package mas.finalproject.persistence.entities.course
 
 import mas.finalproject.persistence.entities.Module
 import mas.finalproject.persistence.entities.Tag
+import mas.finalproject.persistence.entities.user.Instructor
 import mas.finalproject.persistence.tables.CoursesTags
 import mas.finalproject.persistence.tables.Modules
+import mas.finalproject.persistence.tables.Qualifications
 import mas.finalproject.persistence.tables.courses.CourseAvailability
 import mas.finalproject.persistence.tables.courses.CoursePlace.*
 import mas.finalproject.persistence.tables.courses.Courses
@@ -15,6 +17,8 @@ import java.math.BigDecimal.ZERO
 
 abstract class Course(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<Course>(Courses) {
+        const val MAX_TITLE_LENGTH = 100
+
         override fun new(init: Course.() -> Unit) =
             super.new(init).also { it.validate() }
 
@@ -32,9 +36,11 @@ abstract class Course(id: EntityID<Int>) : IntEntity(id) {
     var title by Courses.title
     var createdAt by Courses.createdAt
     var preceding by Course optionalReferencedOn Courses.precedingId
+
     val followUps by Course optionalReferrersOn Courses.precedingId
     val tags by Tag.Companion via CoursesTags
     val modules by Module.Companion referrersOn Modules.courseId
+    val qualifiedInstructors by Instructor via Qualifications
 
     var availability by Courses.availability
     var sponsoredBy by Courses.sponsoredBy
@@ -43,7 +49,7 @@ abstract class Course(id: EntityID<Int>) : IntEntity(id) {
     internal var place by Courses.place
 
     private fun validate() {
-        require(title.length <= Courses.MAX_TITLE_LENGTH) { "Title cannot be longer than ${Courses.MAX_TITLE_LENGTH}" }
+        require(title.length <= MAX_TITLE_LENGTH) { "Title cannot be longer than $MAX_TITLE_LENGTH" }
 
         when (availability) {
             CourseAvailability.FREE -> {

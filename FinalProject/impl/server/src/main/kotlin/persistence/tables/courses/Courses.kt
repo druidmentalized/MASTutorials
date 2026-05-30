@@ -1,12 +1,11 @@
 package mas.finalproject.persistence.tables.courses
 
+import mas.finalproject.persistence.entities.course.Course.Companion.MAX_TITLE_LENGTH
 import org.jetbrains.exposed.v1.core.ReferenceOption
 import org.jetbrains.exposed.v1.core.dao.id.IntIdTable
 import org.jetbrains.exposed.v1.datetime.*
 
 object Courses : IntIdTable("course") {
-    const val MAX_TITLE_LENGTH = 100
-
     val title = varchar("title", MAX_TITLE_LENGTH)
     val createdAt = date("created_at")
     val precedingId = reference("preceding_id", Courses, onDelete = ReferenceOption.SET_NULL).nullable()

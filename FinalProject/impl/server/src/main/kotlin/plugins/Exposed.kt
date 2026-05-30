@@ -5,6 +5,7 @@ import io.ktor.server.config.*
 import kotlinx.serialization.Serializable
 import mas.finalproject.persistence.tables.*
 import mas.finalproject.persistence.tables.courses.Courses
+import mas.finalproject.persistence.tables.courses.runs.CoursesRuns
 import mas.finalproject.persistence.tables.users.Instructors
 import mas.finalproject.persistence.tables.users.Students
 import mas.finalproject.persistence.tables.users.Users
@@ -35,6 +36,9 @@ fun Application.configureExposed() {
             Users,
             Students,
             Instructors,
+            Qualifications,
+            CoursesRuns,
+            Enrollments,
             inBatch = true
         )
     }
