@@ -1,13 +1,16 @@
 package mas.finalproject.persistence.entities
 
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalTime
 import mas.finalproject.persistence.entities.course.Course
 import mas.finalproject.persistence.entities.course.LiveCourse
 import mas.finalproject.persistence.entities.user.Instructor
-import mas.finalproject.persistence.entities.user.Student
 import mas.finalproject.persistence.tables.Enrollments
 import mas.finalproject.persistence.tables.courses.runs.CoursesRuns
+import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.neq
 import org.jetbrains.exposed.v1.dao.IntEntity
 import org.jetbrains.exposed.v1.dao.IntEntityClass
 
@@ -15,10 +18,8 @@ class CourseRun(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<CourseRun>(CoursesRuns) {
         const val DEFAULT_MAX_PEOPLE = 20
 
-        override fun new(init: CourseRun.() -> Unit) =
-            super.new(init).also { it.validate() }
-        override fun new(id: Int?, init: CourseRun.() -> Unit) =
-            super.new(id, init).also { it.validate() }
+        override fun new(init: CourseRun.() -> Unit) = super.new(init).also { it.validate() }
+        override fun new(id: Int?, init: CourseRun.() -> Unit) = super.new(id, init).also { it.validate() }
     }
 
     val startedAt by CoursesRuns.startedAt
@@ -31,26 +32,48 @@ class CourseRun(id: EntityID<Int>) : IntEntity(id) {
 
     private val daysRaw by CoursesRuns.daysRaw
     val days: List<DayOfWeek>
-        get() = daysRaw
-            .split(",")
-            .map { DayOfWeek.valueOf(it) }
+        get() = daysRaw.split(",").map { DayOfWeek.valueOf(it) }
 
     var course by Course referencedOn CoursesRuns.courseId
     var instructor by Instructor referencedOn CoursesRuns.instructorId
-    var students by Student via Enrollments
+    val enrollments by Enrollment referrersOn Enrollments.courseRunId
 
-    fun calculateSuccessRate() {
-        // TODO: implement
-        error("Not implemented yet")
+    fun calculateSuccessRate(): Double {
+        val all = enrollments.toList()
+        if (all.isEmpty()) return 0.0
+        return all.count { it.passed }.toDouble() / all.size
     }
 
     private fun validate() {
         require(days.isNotEmpty()) { "Courses run must have at least one day" }
         require(maxPeople > 0) { "Group limit must be positive" }
+        require(instructor in course.qualifiedInstructors) { "Instructor is not qualified for this course" }
+        require(instructorFree()) { "Instructor already has a course run at this time" }
 
         when (course) {
-            is LiveCourse if room == null -> error("Live courses must have a room specified.")
             !is LiveCourse if room != null -> error("Only live courses can have a room assignment.")
+            is LiveCourse if room == null -> error("Live courses must have a room specified.")
+            is LiveCourse if roomTaken() -> error("This live room is already booked at this time")
         }
     }
+
+    private fun instructorFree(): Boolean {
+        val otherRuns = instructor.coursesRuns.filter { it.id != this.id }
+        return otherRuns.none { other ->
+            days.intersect(other.days.toSet()).isNotEmpty()
+                    &&
+            timesOverlap(startTime, endTime, other.startTime, other.endTime)
+        }
+    }
+
+    private fun roomTaken(): Boolean {
+        val otherRunsInRoom = find { CoursesRuns.room eq room and (CoursesRuns.id neq this.id) }
+        return otherRunsInRoom.any { other ->
+            days.intersect(other.days.toSet()).isNotEmpty()
+                    &&
+            timesOverlap(startTime, endTime, other.startTime, other.endTime)
+        }
+    }
+
+    private fun timesOverlap(s1: LocalTime, e1: LocalTime, s2: LocalTime, e2: LocalTime) = s1 < e2 && s2 < e1
 }

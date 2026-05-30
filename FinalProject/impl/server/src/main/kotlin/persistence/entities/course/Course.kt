@@ -1,5 +1,6 @@
 package mas.finalproject.persistence.entities.course
 
+import mas.finalproject.persistence.entities.CourseRun
 import mas.finalproject.persistence.entities.Module
 import mas.finalproject.persistence.entities.Tag
 import mas.finalproject.persistence.entities.user.Instructor
@@ -9,6 +10,7 @@ import mas.finalproject.persistence.tables.Qualifications
 import mas.finalproject.persistence.tables.courses.CourseAvailability
 import mas.finalproject.persistence.tables.courses.CoursePlace.*
 import mas.finalproject.persistence.tables.courses.Courses
+import mas.finalproject.persistence.tables.courses.runs.CoursesRuns
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.dao.IntEntity
@@ -19,11 +21,8 @@ abstract class Course(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<Course>(Courses) {
         const val MAX_TITLE_LENGTH = 100
 
-        override fun new(init: Course.() -> Unit) =
-            super.new(init).also { it.validate() }
-
-        override fun new(id: Int?, init: Course.() -> Unit) =
-            super.new(id, init).also { it.validate() }
+        override fun new(init: Course.() -> Unit) = super.new(init).also { it.validate() }
+        override fun new(id: Int?, init: Course.() -> Unit) = super.new(id, init).also { it.validate() }
 
         override fun createInstance(entityId: EntityID<Int>, row: ResultRow?): Course =
             when (row?.get(Courses.place)) {
@@ -36,11 +35,12 @@ abstract class Course(id: EntityID<Int>) : IntEntity(id) {
     var title by Courses.title
     var createdAt by Courses.createdAt
 
-    val preceding by Course optionalReferencedOn Courses.precedingId
+    var preceding by Course optionalReferencedOn Courses.precedingId
     val followUps by Course optionalReferrersOn Courses.precedingId
-    val tags by Tag.Companion via CoursesTags
+    var tags by Tag.Companion via CoursesTags
     val modules by Module.Companion referrersOn Modules.courseId
-    val qualifiedInstructors by Instructor via Qualifications
+    var qualifiedInstructors by Instructor via Qualifications
+    val courseRuns by CourseRun referrersOn CoursesRuns.courseId
 
     var availability by Courses.availability
     var sponsoredBy by Courses.sponsoredBy

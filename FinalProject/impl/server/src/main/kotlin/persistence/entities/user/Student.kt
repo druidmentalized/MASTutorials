@@ -1,8 +1,9 @@
 package mas.finalproject.persistence.entities.user
 
+import mas.finalproject.persistence.entities.CourseRun
 import mas.finalproject.persistence.entities.Enrollment
 import mas.finalproject.persistence.tables.Enrollments
-import mas.finalproject.persistence.tables.courses.runs.RunStatus.COMPLETED
+import mas.finalproject.persistence.tables.courses.runs.RunStatus.*
 import mas.finalproject.persistence.tables.users.Students
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.dao.IntEntity
@@ -11,10 +12,15 @@ import org.jetbrains.exposed.v1.dao.IntEntityClass
 class Student(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<Student>(Students)
 
-    var user by User referencedOn Students.userId // TODO: think whether I need to check for nullability of that one
+    var user by User referencedOn Students.userId
     var isVip by Students.isVip
     var learningGoal by Students.learningGoal
-    val enrollments by Enrollment referrersOn Enrollments
+    val enrollments by Enrollment referrersOn Enrollments.studentId
+
+    val coursesInProgress: List<CourseRun>
+        get() = enrollments
+            .filter { it.courseRun.status in setOf(ONGOING, SCHEDULED) }
+            .map { it.courseRun }
 
     fun suggestFollowUp() = enrollments
         .asSequence()
@@ -31,9 +37,8 @@ class Student(id: EntityID<Int>) : IntEntity(id) {
         .takeIf { it.isNotEmpty() }
         ?.average() ?: 0.0
 
-    fun enroll() {
-        // TODO: implement
-        error("Not implemented yet")
+    fun enroll(courseRun: CourseRun) = Enrollment.new {
+        this.courseRun = courseRun
+        this.student = this@Student
     }
-
 }
