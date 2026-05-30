@@ -39,11 +39,6 @@ class Enrollment(id: EntityID<Int>) : IntEntity(id) {
     var courseRun by CourseRun referencedOn Enrollments.courseRunId
     var student by Student referencedOn Enrollments.studentId
 
-    fun enroll() {
-        // TODO: implement
-        error("Not implemented yet")
-    }
-
     fun addGrade(grade: Int) {
         grades = grades + grade
     }

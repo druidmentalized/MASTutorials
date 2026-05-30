@@ -35,8 +35,8 @@ abstract class Course(id: EntityID<Int>) : IntEntity(id) {
 
     var title by Courses.title
     var createdAt by Courses.createdAt
-    var preceding by Course optionalReferencedOn Courses.precedingId
 
+    val preceding by Course optionalReferencedOn Courses.precedingId
     val followUps by Course optionalReferrersOn Courses.precedingId
     val tags by Tag.Companion via CoursesTags
     val modules by Module.Companion referrersOn Modules.courseId
