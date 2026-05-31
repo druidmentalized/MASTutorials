@@ -4,7 +4,6 @@ ktor:
   application:
     modules:
       - mas.finalproject.plugins.SerializationKt.configureSerialization
-      - mas.finalproject.plugins.HtmlDslKt.configureHtmlDsl
       - mas.finalproject.plugins.ExposedKt.configureExposed
       - mas.finalproject.plugins.RoutingKt.configureRouting
 

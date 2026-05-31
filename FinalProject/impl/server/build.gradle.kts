@@ -4,23 +4,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-//evaluationDependsOn(":FinalProject:impl:web")
-
 application {
     mainClass = "io.ktor.server.netty.EngineMain"
-}
-
-val webProject = project(":FinalProject:impl:web")
-
-val copyWebDistToServerResources by tasks.registering(Copy::class) {
-    description = "Copy web distribution to server resources"
-    dependsOn(webProject.tasks.named("jsBrowserDistribution"))
-    from(webProject.layout.buildDirectory.dir("dist/js/productionExecutable"))
-    into(layout.buildDirectory.dir("resources/main/web"))
-}
-
-tasks.named("processResources") {
-    dependsOn(copyWebDistToServerResources)
 }
 
 kotlin {

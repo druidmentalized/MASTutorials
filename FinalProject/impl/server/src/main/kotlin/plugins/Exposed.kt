@@ -22,7 +22,10 @@ fun Application.configureExposed() {
     val config = property<DatabaseConfig>("database")
 
     Database.connect(
-        url = config.url, driver = config.driver, user = config.user, password = config.password
+        url = config.url,
+        driver = config.driver,
+        user = config.user,
+        password = config.password
     )
 
     transaction {
