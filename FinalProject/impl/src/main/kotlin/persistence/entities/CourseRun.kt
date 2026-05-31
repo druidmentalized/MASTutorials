@@ -42,6 +42,31 @@ class CourseRun(id: EntityID<Int>) : IntEntity(id) {
     var instructor by Instructor referencedOn CoursesRuns.instructorId
     val enrollments by Enrollment referrersOn Enrollments.courseRunId
 
+    fun runCourse() {
+        status = RunStatus.SCHEDULED
+    }
+
+    fun closeEnrollments() {
+        require(status == RunStatus.SCHEDULED) { "Can only close enrollments on a scheduled run" }
+        status = RunStatus.ONGOING
+    }
+
+    fun cancel() {
+        require(status in setOf(RunStatus.SCHEDULED, RunStatus.ONGOING)) { "Can only cancel a scheduled or ongoing run" }
+        status = RunStatus.CANCELLED
+    }
+
+    fun endCourse() {
+        require(status == RunStatus.ONGOING) { "Can only end an ongoing run" }
+        require(endedAt != null) { "endedAt must be set to end the course" }
+        status = RunStatus.COMPLETED
+    }
+
+    fun archiveRun() {
+        require(status == RunStatus.COMPLETED) { "Can only archive a completed run" }
+        status = RunStatus.ARCHIVED
+    }
+
     fun calculateSuccessRate(): Double {
         val all = enrollments.toList()
         if (all.isEmpty()) return 0.0
