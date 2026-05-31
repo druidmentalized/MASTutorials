@@ -1,132 +1,137 @@
+@file:OptIn(ExperimentalKtorApi::class)
+
 package mas.finalproject.views
 
+import io.ktor.htmx.*
+import io.ktor.htmx.html.*
+import io.ktor.utils.io.*
+import kotlinx.datetime.DayOfWeek
 import kotlinx.html.*
 import mas.finalproject.domain.instructor.InstructorItem
 import mas.finalproject.domain.run.RunFormState
+import mas.finalproject.util.abbr
 
-private val ALL_DAYS = listOf(
-    "MONDAY" to "Mon", "TUESDAY" to "Tue", "WEDNESDAY" to "Wed",
-    "THURSDAY" to "Thu", "FRIDAY" to "Fri", "SATURDAY" to "Sat", "SUNDAY" to "Sun"
-)
+private const val LABEL_CSS = "block text-sm text-slate-700 mb-1"
+private const val INPUT_CSS = "w-full border border-slate-300 rounded px-3 py-2 text-sm"
 
-fun HTML.createRunPage(
-    courseId: Int,
-    courseTitle: String,
-    instructors: List<InstructorItem>,
-    isLive: Boolean
-) {
-    layout("Create Run — $courseTitle") {
-        main("max-w-xl mx-auto px-6 py-10") {
-            a(href = "/courses", classes = "text-xs text-slate-500 hover:text-slate-700") { +"← Back" }
-            h1("text-xl font-semibold text-slate-900 mt-3") { +"Create Run — $courseTitle" }
 
-            form(action = "/courses/$courseId/runs", method = FormMethod.post, classes = "mt-6 space-y-4") {
-                instructorSelect(instructors, selectedId = null, highlight = false)
-                dateRow()
-                timeRow()
-                daysCheckboxes(checked = emptyList())
-                maxPeopleField()
-                formButtons(courseId, submitLabel = if (isLive) "Continue" else "Create")
+fun FlowContent.runSuccessContent(courseId: Int) {
+    aside("col-span-4") {
+        this.id = "enrollments-panel"
+        attributes["hx-swap-oob"] = "outerHTML"
+    }
+    section("col-span-5 px-6 py-16 text-center") {
+        this.id = "runs-panel"
+        div("w-10 h-10 mx-auto rounded-full bg-emerald-200 flex items-center justify-center") {
+            span("text-emerald-700 text-xl leading-none") { +"✓" }
+        }
+        h1("text-xl font-semibold text-slate-900 mt-4") { +"Run created" }
+        p("text-sm text-slate-500 mt-1") { +"Status: SCHEDULED" }
+        div("flex justify-center mt-8") {
+            button(classes = "bg-violet-500 hover:bg-violet-600 text-white text-sm px-4 py-2 rounded") {
+                attributes.hx {
+                    get = "/courses/hx/$courseId/runs"
+                    target = "#runs-panel"
+                    swap = HxSwap.outerHtml
+                }
+                +"Back to runs"
             }
         }
     }
 }
 
-fun HTML.pickRoomPage(
-    courseId: Int,
-    formState: RunFormState,
-    rooms: List<String>,
-    conflictMsg: String?
-) {
-    layout("Pick a room") {
-        main("max-w-xl mx-auto px-6 py-10") {
-            a(href = "/courses", classes = "text-xs text-slate-500 hover:text-slate-700") { +"← Back" }
-            h1("text-xl font-semibold text-slate-900 mt-3") { +"Pick a room" }
-            if (conflictMsg != null) errorBanner(conflictMsg)
-
-            form(action = "/courses/$courseId/runs/room", method = FormMethod.post, classes = "mt-6 space-y-4") {
-                hiddenState(formState)
-                roomSelect(rooms, selected = formState.room.takeIf { it.isNotBlank() }, highlight = conflictMsg != null)
-                formButtons(courseId, submitLabel = if (conflictMsg != null) "Retry" else "Create")
-            }
-        }
+fun FlowContent.createRunForm(courseId: Int, courseTitle: String, instructors: List<InstructorItem>, isLive: Boolean, errorMsg: String? = null) {
+    runFormSection(courseId, "Create Run — $courseTitle", "/courses/hx/$courseId/runs", errorMsg) {
+        instructorSelect(instructors, selectedId = null, highlight = false)
+        dateRow()
+        timeRow()
+        daysCheckboxes(emptyList())
+        maxPeopleField()
+        formButtons(courseId, if (isLive) "Continue" else "Create")
     }
 }
 
-fun HTML.instructorConflictPage(
+fun FlowContent.pickRoomContent(courseId: Int, formState: RunFormState, conflictMsg: String?) {
+    runFormSection(courseId, "Pick a room", "/courses/hx/$courseId/runs/room", conflictMsg) {
+        input(type = InputType.hidden) { name = "instructorId"; value = formState.instructorId }
+        hiddenState(formState)
+        roomInput(selected = formState.room.takeIf { it.isNotBlank() }, highlight = conflictMsg != null)
+        formButtons(courseId, if (conflictMsg != null) "Retry" else "Create")
+    }
+}
+
+fun FlowContent.instructorConflictContent(
     courseId: Int,
     conflictingName: String,
     alternatives: List<InstructorItem>,
     formState: RunFormState
 ) {
-    layout("Instructor not available") {
-        main("max-w-xl mx-auto px-6 py-10") {
-            a(href = "/courses", classes = "text-xs text-slate-500 hover:text-slate-700") { +"← Back" }
-            h1("text-xl font-semibold text-slate-900 mt-3") { +"Instructor not available" }
-            errorBanner("$conflictingName already teaches another run at the selected times.")
-
-            form(action = "/courses/$courseId/runs/instructor", method = FormMethod.post, classes = "mt-6 space-y-4") {
-                hiddenState(formState)
-                instructorSelect(alternatives, selectedId = null, highlight = true)
-                formButtons(courseId, submitLabel = "Retry")
-            }
-        }
+    runFormSection(
+        courseId,
+        "Instructor not available",
+        "/courses/hx/$courseId/runs",
+        "$conflictingName already teaches another run at the selected times."
+    ) {
+        hiddenState(formState)
+        instructorSelect(alternatives, selectedId = null, highlight = true)
+        formButtons(courseId, "Retry")
     }
 }
 
-fun HTML.noInstructorsPage(
+fun FlowContent.noInstructorsContent(courseId: Int, daysLabel: String, timesLabel: String, formState: RunFormState) {
+    runFormSection(
+        courseId,
+        "No instructors available",
+        "/courses/hx/$courseId/runs",
+        "No qualified instructor is free on $daysLabel · $timesLabel. Adjust the schedule and try again."
+    ) {
+        input(type = InputType.hidden) { name = "instructorId"; value = formState.instructorId }
+        input(type = InputType.hidden) { name = "startedAt"; value = formState.startedAt }
+        input(type = InputType.hidden) { name = "endedAt"; value = formState.endedAt }
+        input(type = InputType.hidden) { name = "maxPeople"; value = formState.maxPeople }
+        daysCheckboxes(formState.days)
+        timeRow(formState.startTime, formState.endTime)
+        formButtons(courseId, "Retry")
+    }
+}
+
+private fun FlowContent.runFormSection(
     courseId: Int,
-    daysLabel: String,
-    timesLabel: String,
-    formState: RunFormState
+    title: String,
+    formAction: String,
+    errorMsg: String? = null,
+    content: FORM.() -> Unit
 ) {
-    layout("No instructors available") {
-        main("max-w-xl mx-auto px-6 py-10") {
-            a(href = "/courses", classes = "text-xs text-slate-500 hover:text-slate-700") { +"← Back" }
-            h1("text-xl font-semibold text-slate-900 mt-3") { +"No instructors available" }
-            errorBanner("No qualified instructor is free on $daysLabel · $timesLabel. Adjust the schedule and try again.")
-
-            form(action = "/courses/$courseId/runs", method = FormMethod.post, classes = "mt-6 space-y-4") {
-                // carry forward everything except days/times
-                input(type = InputType.hidden) { name = "instructorId"; value = formState.instructorId }
-                input(type = InputType.hidden) { name = "startedAt";    value = formState.startedAt }
-                input(type = InputType.hidden) { name = "endedAt";      value = formState.endedAt }
-                input(type = InputType.hidden) { name = "maxPeople";    value = formState.maxPeople }
-                daysCheckboxes(checked = formState.days)
-                timeRow(formState.startTime, formState.endTime)
-                formButtons(courseId, submitLabel = "Retry")
+    aside("col-span-4") {
+        this.id = "enrollments-panel"
+        attributes["hx-swap-oob"] = "outerHTML"
+    }
+    section("col-span-5 px-6 py-4") {
+        id = "runs-panel"
+        button(classes = "text-xs text-slate-500 hover:text-slate-700") {
+            attributes.hx {
+                get = "/courses/hx/$courseId/runs"
+                target = "#runs-panel"
+                swap = HxSwap.outerHtml
             }
+            +"← Back"
+        }
+        h1("text-xl font-semibold text-slate-900 mt-3") { +title }
+        if (errorMsg != null) errorBanner(errorMsg)
+        form(classes = "mt-6 space-y-4") {
+            attributes.hx {
+                post = formAction
+                target = "#runs-panel"
+                swap = HxSwap.outerHtml
+            }
+            content()
         }
     }
 }
 
-fun HTML.successPage() {
-    layout("Run created") {
-        main("max-w-md mx-auto px-6 py-16 text-center") {
-            div("w-10 h-10 mx-auto rounded-full bg-emerald-200 flex items-center justify-center") {
-                span("text-emerald-700 text-xl leading-none") { +"✓" }
-            }
-            h1("text-xl font-semibold text-slate-900 mt-4") { +"Run created" }
-            p("text-sm text-slate-500 mt-1") { +"Status: SCHEDULED" }
-            div("flex justify-center gap-2 mt-8") {
-                a(href = "/courses",
-                  classes = "bg-violet-500 hover:bg-violet-600 text-white text-sm px-4 py-2 rounded") {
-                    +"Back to dashboard"
-                }
-            }
-        }
-    }
-}
-
-// ---- shared sub-components ----
-
-private fun FlowContent.instructorSelect(
-    instructors: List<InstructorItem>,
-    selectedId: Int?,
-    highlight: Boolean
-) {
+private fun FlowContent.instructorSelect(instructors: List<InstructorItem>, selectedId: Int?, highlight: Boolean) {
     div {
-        label("block text-sm text-slate-700 mb-1") { +"Instructor" }
+        label(LABEL_CSS) { +"Instructor" }
         val border = if (highlight) "border-2 border-rose-400 bg-rose-50" else "border border-slate-300"
         select(classes = "w-full $border rounded px-3 py-2 text-sm bg-white") {
             name = "instructorId"
@@ -141,23 +146,15 @@ private fun FlowContent.instructorSelect(
     }
 }
 
-private fun FlowContent.roomSelect(
-    rooms: List<String>,
-    selected: String?,
-    highlight: Boolean
-) {
+private fun FlowContent.roomInput(selected: String?, highlight: Boolean) {
     div {
-        label("block text-sm text-slate-700 mb-1") { +"Room" }
+        label(LABEL_CSS) { +"Room" }
         val border = if (highlight) "border-2 border-rose-400 bg-rose-50" else "border border-slate-300"
-        select(classes = "w-full $border rounded px-3 py-2 text-sm bg-white") {
+        input(type = InputType.text, classes = "$border rounded px-3 py-2 text-sm w-full") {
             name = "room"
-            rooms.forEach { r ->
-                option {
-                    value = r
-                    if (r == selected) this.selected = true
-                    +r
-                }
-            }
+            placeholder = "e.g. A-204"
+            if (selected != null) value = selected
+            required = true
         }
     }
 }
@@ -165,18 +162,12 @@ private fun FlowContent.roomSelect(
 private fun FlowContent.dateRow(startVal: String = "2026-09-01", endVal: String = "") {
     div("grid grid-cols-2 gap-3") {
         div {
-            label("block text-sm text-slate-700 mb-1") { +"Start date" }
-            input(type = InputType.date) {
-                name = "startedAt"; value = startVal
-                classes = setOf("w-full", "border", "border-slate-300", "rounded", "px-3", "py-2", "text-sm")
-            }
+            label(LABEL_CSS) { +"Start date" }
+            input(type = InputType.date, classes = INPUT_CSS) { name = "startedAt"; value = startVal }
         }
         div {
-            label("block text-sm text-slate-700 mb-1") { +"End date" }
-            input(type = InputType.date) {
-                name = "endedAt"; value = endVal
-                classes = setOf("w-full", "border", "border-slate-300", "rounded", "px-3", "py-2", "text-sm")
-            }
+            label(LABEL_CSS) { +"End date" }
+            input(type = InputType.date, classes = INPUT_CSS) { name = "endedAt"; value = endVal }
         }
     }
 }
@@ -184,33 +175,27 @@ private fun FlowContent.dateRow(startVal: String = "2026-09-01", endVal: String 
 private fun FlowContent.timeRow(startVal: String = "10:00", endVal: String = "12:00") {
     div("grid grid-cols-2 gap-3") {
         div {
-            label("block text-sm text-slate-700 mb-1") { +"Start time" }
-            input(type = InputType.time) {
-                name = "startTime"; value = startVal
-                classes = setOf("w-full", "border", "border-slate-300", "rounded", "px-3", "py-2", "text-sm")
-            }
+            label(LABEL_CSS) { +"Start time" }
+            input(type = InputType.time, classes = INPUT_CSS) { name = "startTime"; value = startVal }
         }
         div {
-            label("block text-sm text-slate-700 mb-1") { +"End time" }
-            input(type = InputType.time) {
-                name = "endTime"; value = endVal
-                classes = setOf("w-full", "border", "border-slate-300", "rounded", "px-3", "py-2", "text-sm")
-            }
+            label(LABEL_CSS) { +"End time" }
+            input(type = InputType.time, classes = INPUT_CSS) { name = "endTime"; value = endVal }
         }
     }
 }
 
 private fun FlowContent.daysCheckboxes(checked: List<String>) {
     div {
-        label("block text-sm text-slate-700 mb-1") { +"Days" }
+        label(LABEL_CSS) { +"Days" }
         div("flex gap-2 flex-wrap") {
-            ALL_DAYS.forEach { (value, label) ->
+            DayOfWeek.entries.forEach { day ->
                 label("flex items-center gap-1.5 text-sm") {
                     input(type = InputType.checkBox) {
-                        name = "days"; this.value = value
-                        if (checked.contains(value)) this.checked = true
+                        name = "days"; this.value = day.name
+                        if (checked.contains(day.name)) this.checked = true
                     }
-                    +" $label"
+                    +" ${day.abbr()}"
                 }
             }
         }
@@ -219,22 +204,30 @@ private fun FlowContent.daysCheckboxes(checked: List<String>) {
 
 private fun FlowContent.maxPeopleField(default: String = "20") {
     div {
-        label("block text-sm text-slate-700 mb-1") { +"Max people" }
-        input(type = InputType.number) {
+        label(LABEL_CSS) { +"Max people" }
+        input(type = InputType.number, classes = "w-24 border border-slate-300 rounded px-3 py-2 text-sm") {
             name = "maxPeople"; value = default; min = "1"
-            classes = setOf("w-24", "border", "border-slate-300", "rounded", "px-3", "py-2", "text-sm")
         }
     }
 }
 
 private fun FlowContent.formButtons(courseId: Int, submitLabel: String) {
     div("flex gap-2 pt-2") {
-        button(type = ButtonType.submit,
-               classes = "bg-violet-500 hover:bg-violet-600 text-white text-sm px-4 py-2 rounded") {
+        button(
+            type = ButtonType.submit,
+            classes = "bg-violet-500 hover:bg-violet-600 text-white text-sm px-4 py-2 rounded"
+        ) {
             +submitLabel
         }
-        a(href = "/courses",
-          classes = "border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm px-4 py-2 rounded") {
+        button(
+            type = ButtonType.button,
+            classes = "border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm px-4 py-2 rounded"
+        ) {
+            attributes.hx {
+                get = "/courses/hx/$courseId/runs"
+                target = "#runs-panel"
+                swap = HxSwap.outerHtml
+            }
             +"Cancel"
         }
     }
@@ -245,15 +238,10 @@ private fun FlowContent.errorBanner(msg: String) {
 }
 
 private fun FlowContent.hiddenState(state: RunFormState) {
-    input(type = InputType.hidden) { name = "instructorId"; value = state.instructorId }
-    input(type = InputType.hidden) { name = "startedAt";    value = state.startedAt }
-    input(type = InputType.hidden) { name = "endedAt";      value = state.endedAt }
-    input(type = InputType.hidden) { name = "startTime";    value = state.startTime }
-    input(type = InputType.hidden) { name = "endTime";      value = state.endTime }
-    input(type = InputType.hidden) { name = "maxPeople";    value = state.maxPeople }
-    state.days.forEach { day ->
-        input(type = InputType.hidden) { name = "days"; value = day }
-    }
+    input(type = InputType.hidden) { name = "startedAt"; value = state.startedAt }
+    input(type = InputType.hidden) { name = "endedAt"; value = state.endedAt }
+    input(type = InputType.hidden) { name = "startTime"; value = state.startTime }
+    input(type = InputType.hidden) { name = "endTime"; value = state.endTime }
+    input(type = InputType.hidden) { name = "maxPeople"; value = state.maxPeople }
+    state.days.forEach { day -> input(type = InputType.hidden) { name = "days"; value = day } }
 }
-
-val AVAILABLE_ROOMS = listOf("A-204", "B-101", "C-310")

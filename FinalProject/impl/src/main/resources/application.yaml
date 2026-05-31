@@ -8,7 +8,7 @@ ktor:
       - mas.finalproject.plugins.RoutingKt.configureRouting
 
 database:
-  url: "jdbc:h2:file:./FinalProject/impl/data/h2.mv.db"
+  url: "jdbc:h2:file:./FinalProject/impl/data/h2"
   driver: "org.h2.Driver"
   user: "sa"
   password: ""

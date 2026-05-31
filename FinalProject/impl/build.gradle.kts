@@ -19,6 +19,7 @@ dependencies {
     implementation(ktorLibs.server.htmlBuilder)
     implementation(ktorLibs.server.htmx)
     implementation(ktorLibs.server.netty)
+    implementation(ktorLibs.server.statusPages)
 
     implementation(ktorLibs.htmx.html)
     implementation(ktorLibs.serialization.kotlinx.json)

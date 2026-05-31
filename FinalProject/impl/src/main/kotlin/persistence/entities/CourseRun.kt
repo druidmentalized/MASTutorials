@@ -7,6 +7,7 @@ import mas.finalproject.persistence.entities.course.LiveCourse
 import mas.finalproject.persistence.entities.user.Instructor
 import mas.finalproject.persistence.tables.Enrollments
 import mas.finalproject.persistence.tables.courses.runs.CoursesRuns
+import mas.finalproject.persistence.tables.courses.runs.RunStatus
 import mas.finalproject.util.timesOverlap
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
@@ -18,6 +19,7 @@ import org.jetbrains.exposed.v1.dao.IntEntityClass
 class CourseRun(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<CourseRun>(CoursesRuns) {
         const val DEFAULT_MAX_PEOPLE = 20
+        val ACTIVE_STATUSES = setOf(RunStatus.ONGOING, RunStatus.SCHEDULED)
 
         override fun new(init: CourseRun.() -> Unit) = super.new(init).also { it.validate() }
         override fun new(id: Int?, init: CourseRun.() -> Unit) = super.new(id, init).also { it.validate() }
@@ -60,10 +62,9 @@ class CourseRun(id: EntityID<Int>) : IntEntity(id) {
     }
 
     private fun instructorFree(): Boolean {
-        val otherRuns = instructor.coursesRuns.filter { it.id != this.id }
+        val otherRuns = instructor.coursesRuns.filter { it.id != this.id && it.status in ACTIVE_STATUSES }
         return otherRuns.none { other ->
-            days.intersect(other.days.toSet()).isNotEmpty()
-                    &&
+            days.intersect(other.days.toSet()).isNotEmpty() &&
             timesOverlap(startTime, endTime, other.startTime, other.endTime)
         }
     }
@@ -71,8 +72,8 @@ class CourseRun(id: EntityID<Int>) : IntEntity(id) {
     private fun roomTaken(): Boolean {
         val otherRunsInRoom = find { CoursesRuns.room eq room and (CoursesRuns.id neq this.id) }
         return otherRunsInRoom.any { other ->
-            days.intersect(other.days.toSet()).isNotEmpty()
-                    &&
+            other.status in ACTIVE_STATUSES &&
+            days.intersect(other.days.toSet()).isNotEmpty() &&
             timesOverlap(startTime, endTime, other.startTime, other.endTime)
         }
     }

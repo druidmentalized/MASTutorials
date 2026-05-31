@@ -16,12 +16,12 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 fun listCourses(): List<CourseItem> = transaction {
-    Course.all().map { CourseItem(it.id.value, it.title, it is LiveCourse) }
+    Course.all().map { CourseItem(it.id.value, it.title, it is LiveCourse, it.availability) }
 }
 
 fun getCourse(id: Int): CourseItem = transaction {
     val c = Course.findById(id) ?: error("Course $id not found")
-    CourseItem(c.id.value, c.title, c is LiveCourse)
+    CourseItem(c.id.value, c.title, c is LiveCourse, c.availability)
 }
 
 fun getRunsForCourse(courseId: Int): List<RunItem> = transaction {
@@ -56,12 +56,9 @@ fun freeInstructorsFor(
     course.qualifiedInstructors
         .filter { instructor ->
             instructor.coursesRuns.none { run ->
-                days.intersect(run.days.toSet()).isNotEmpty() && timesOverlap(
-                    startTime,
-                    endTime,
-                    run.startTime,
-                    run.endTime
-                )
+                run.status in CourseRun.ACTIVE_STATUSES &&
+                days.intersect(run.days.toSet()).isNotEmpty() &&
+                timesOverlap(startTime, endTime, run.startTime, run.endTime)
             }
         }
         .map { InstructorItem(it.id.value, it.user.name) }
@@ -69,6 +66,9 @@ fun freeInstructorsFor(
 
 fun isRoomTaken(room: String, days: List<DayOfWeek>, startTime: LocalTime, endTime: LocalTime): Boolean = transaction {
     CourseRun.find { CoursesRuns.room eq room }.any { run ->
-        days.intersect(run.days.toSet()).isNotEmpty() && timesOverlap(startTime, endTime, run.startTime, run.endTime)
+        run.status in CourseRun.ACTIVE_STATUSES &&
+        days.intersect(run.days.toSet()).isNotEmpty() &&
+        timesOverlap(startTime, endTime, run.startTime, run.endTime)
     }
 }
+
