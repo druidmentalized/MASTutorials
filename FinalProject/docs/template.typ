@@ -1,40 +1,13 @@
-#let scenario-table(
-  designation: "[UC-XX-XX]",
-  name: "[Use Case Name]",
-  priority: "[High/Medium/Low]",
-  criticality: "[High/Medium/Low]",
-  actor: "[Actor]",
-  preconditions: [],
-  description: [],
-  trigger: [],
-  main-flow: [],
-  alt-flows: (),
-) = {
-  let section-header(label) = table.cell(
-    colspan: 2,
-    fill: luma(230),
-    align: center,
-  )[*#label*]
-
-  let alt-rows = alt-flows.map(f => (strong(f.at(0)), f.at(1))).flatten()
-
-  table(
-    columns: (auto, 1fr),
-    stroke: 0.5pt,
-    inset: 5pt,
-    [*Attribute*], [*Details / Specifications*],
-    section-header("Core Logic"),
-    [*Designation*], designation,
-    [*Name*], name,
-    [*Priority*], priority,
-    [*Criticality*], criticality,
-    [*Actor*], actor,
-    [*Preconditions*], preconditions,
-    [*Description*], description,
-    [*Trigger Event*], trigger,
-    [*Main Flow*], main-flow,
-    section-header("Exception Handling"),
-    ..alt-rows,
+// Fills remaining vertical space on the current page.
+// pos.y is from content-area top, so both margins are subtracted from page.height.
+// Pass caption: [text] to wrap in a numbered figure; omit for no caption.
+#let diagram(path, caption: none) = context {
+  let pos = here().position()
+  let cap-offset = if caption != none { 1.2cm } else { 0pt }
+  let remaining = page.height - pos.y - 2 * page.margin - cap-offset
+  figure(
+    image(path, width: 100%, height: remaining, fit: "contain"),
+    caption: caption,
   )
 }
 
@@ -58,7 +31,7 @@
 
   show heading: it => {
     v(1em, weak: true)
-    it
+    block(sticky: true, it)
     v(0.5em, weak: true)
   }
 

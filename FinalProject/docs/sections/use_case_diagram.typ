@@ -1,8 +1,5 @@
+#import "../template.typ": diagram
+
 = Use Case Diagram
 
-#figure(
-  rect(width: 100%, height: 94%, fill: luma(245), stroke: 0.5pt)[
-    #align(center + horizon)[*\[USE CASE DIAGRAM\]*]
-  ],
-  caption: [Actors in the system. Source: Own work.],
-)
+#diagram("assets/use_case_diagram.pdf", caption: [Use Case Diagram. Source: Own work.])
