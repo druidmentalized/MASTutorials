@@ -1,4 +1,4 @@
-package mas.finalproject.domain
+package mas.finalproject.domain.course
 
 data class CourseEstimate(
     val costliness: Double = 0.0,
