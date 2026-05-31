@@ -12,6 +12,7 @@ class Module(id: EntityID<Int>) : IntEntity(id) {
 
     var title by Modules.title
     var position by Modules.position
+
     var course by Course referencedOn Modules.courseId
     val materials by Material via ModulesMaterials
 

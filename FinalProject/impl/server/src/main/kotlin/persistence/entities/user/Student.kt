@@ -15,6 +15,7 @@ class Student(id: EntityID<Int>) : IntEntity(id) {
     var user by User referencedOn Students.userId
     var isVip by Students.isVip
     var learningGoal by Students.learningGoal
+
     val enrollments by Enrollment referrersOn Enrollments.studentId
 
     val coursesInProgress: List<CourseRun>

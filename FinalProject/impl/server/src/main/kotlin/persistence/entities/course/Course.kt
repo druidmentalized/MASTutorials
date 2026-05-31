@@ -40,18 +40,18 @@ abstract class Course(id: EntityID<Int>) : IntEntity(id) {
     var title by Courses.title
     var createdAt by Courses.createdAt
 
+    var availability by Courses.availability
+    var sponsoredBy by Courses.sponsoredBy
+    var pricing by Courses.pricing
+
+    internal var place by Courses.place
+
     var preceding by Course optionalReferencedOn Courses.precedingId
     val followUps by Course optionalReferrersOn Courses.precedingId
     var tags by Tag.Companion via CoursesTags
     val modules by Module.Companion referrersOn Modules.courseId
     var qualifiedInstructors by Instructor via Qualifications
     val courseRuns by CourseRun referrersOn CoursesRuns.courseId
-
-    var availability by Courses.availability
-    var sponsoredBy by Courses.sponsoredBy
-    var pricing by Courses.pricing
-
-    internal var place by Courses.place
 
     fun prepareCourseEstimate(): CourseEstimate = modules
         .fold(CourseEstimate(costliness = pricing?.toDouble() ?: 0.0)) { estimateAcc, module ->

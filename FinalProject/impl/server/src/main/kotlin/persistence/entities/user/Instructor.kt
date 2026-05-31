@@ -14,6 +14,7 @@ class Instructor(id: EntityID<Int>) : IntEntity(id) {
 
     var user by User referencedOn Instructors.userId
     var rating by Instructors.rating
+
     val qualifications by Course via Qualifications
     val coursesRuns by CourseRun referrersOn CoursesRuns.instructorId
 }
