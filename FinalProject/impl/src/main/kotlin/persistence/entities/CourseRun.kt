@@ -7,6 +7,7 @@ import mas.finalproject.persistence.entities.course.LiveCourse
 import mas.finalproject.persistence.entities.user.Instructor
 import mas.finalproject.persistence.tables.Enrollments
 import mas.finalproject.persistence.tables.courses.runs.CoursesRuns
+import mas.finalproject.util.timesOverlap
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
@@ -22,17 +23,18 @@ class CourseRun(id: EntityID<Int>) : IntEntity(id) {
         override fun new(id: Int?, init: CourseRun.() -> Unit) = super.new(id, init).also { it.validate() }
     }
 
-    val startedAt by CoursesRuns.startedAt
+    var startedAt by CoursesRuns.startedAt
     var endedAt by CoursesRuns.endedAt
-    val startTime by CoursesRuns.startTime
-    val endTime by CoursesRuns.endTime
-    val room by CoursesRuns.room
+    var startTime by CoursesRuns.startTime
+    var endTime by CoursesRuns.endTime
+    var room by CoursesRuns.room
     var status by CoursesRuns.status
     var maxPeople by CoursesRuns.maxPeople
 
-    private val daysRaw by CoursesRuns.daysRaw
-    val days: List<DayOfWeek>
+    private var daysRaw by CoursesRuns.daysRaw
+    var days: List<DayOfWeek>
         get() = daysRaw.split(",").map { DayOfWeek.valueOf(it) }
+        set(value) { daysRaw = value.joinToString(",") { it.name } }
 
     var course by Course referencedOn CoursesRuns.courseId
     var instructor by Instructor referencedOn CoursesRuns.instructorId
@@ -75,5 +77,4 @@ class CourseRun(id: EntityID<Int>) : IntEntity(id) {
         }
     }
 
-    private fun timesOverlap(s1: LocalTime, e1: LocalTime, s2: LocalTime, e2: LocalTime) = s1 < e2 && s2 < e1
 }

@@ -9,6 +9,7 @@ import mas.finalproject.persistence.tables.courses.runs.CoursesRuns
 import mas.finalproject.persistence.tables.users.Instructors
 import mas.finalproject.persistence.tables.users.Students
 import mas.finalproject.persistence.tables.users.Users
+import mas.finalproject.service.seedIfEmpty
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
@@ -44,5 +45,6 @@ fun Application.configureExposed() {
             Enrollments,
             inBatch = true
         )
+        seedIfEmpty()
     }
 }

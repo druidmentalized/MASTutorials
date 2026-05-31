@@ -61,7 +61,7 @@ abstract class Course(id: EntityID<Int>) : IntEntity(id) {
 
             CourseEstimate(
                 costliness = estimateAcc.costliness,
-                moduleCount = estimateAcc.moduleCount + 1,
+                modulesCount = estimateAcc.modulesCount + 1,
                 studyTime = estimateAcc.studyTime + moduleTime,
                 materialsLinks = estimateAcc.materialsLinks + newLinks
             )
