@@ -2,11 +2,11 @@
 
 === Justification
 
-_[Explain why usability is important for this system. Describe the target users, their technical proficiency, and the contexts in which they interact with the system.]_
+The users of EduNexus include students, teachers, and administrative personnel with varying degrees of computer skills. GUI forms an important deliverable for the product; poor arrangement of the GUI and its operations might lead to distraction from main activities associated with the academic work. Hence, the GUI should be coherent and clear enough for a person who is not familiar with the program and can perform all necessary operations independently without any additional help.
 
 === Requirements
 
-- _[A new user must be able to complete the core workflow without external help within X minutes of first use.]_
-- _[The user interface must comply with WCAG 2.1 Level AA accessibility guidelines.]_
-- _[Error messages must be descriptive and actionable — the system must indicate what went wrong and how to resolve it.]_
-- _[Add further usability requirements as applicable.]_
+- The GUI shall follow standard usability principles (consistent layout, readable font sizes, logical grouping of controls).
+- The application window shall remain fully functional when resized.
+- Every list-based interaction shall reflect association navigation — selecting a course shall immediately display its associated runs and modules.
+- Error messages must be descriptive and actionable: when an operation is rejected (e.g. enrollment after the start date, instructor scheduling conflict), the system must clearly state the reason.

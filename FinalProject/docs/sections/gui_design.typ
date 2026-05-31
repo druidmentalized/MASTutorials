@@ -10,7 +10,7 @@ The entry point for the use case is the main dashboard. The Course Manager sees 
 
 #figure(
   image("../assets/gui/dashboard.png", width: 100%),
-  caption: [Course dashboard — step 1.],
+  caption: [Course dashboard],
 )
 
 == Create Course Run — Basic Form (Steps 2–6)
@@ -19,7 +19,7 @@ After clicking _Create Run_, a form appears with default values pre-filled (grou
 
 #figure(
   image("../assets/gui/create_run.png", width: 100%),
-  caption: [Create Course Run form — steps 2–6.],
+  caption: [Create Course Run],
 )
 
 == Success Confirmation (Step 8)
@@ -28,7 +28,7 @@ Once all validations pass, the course run is created and the system displays a c
 
 #figure(
   image("../assets/gui/success.png", width: 100%),
-  caption: [Course run created successfully — step 8.],
+  caption: [Course run created successfully],
 )
 
 == Room Selection for Live Course (Alternative Flow A7)
@@ -37,7 +37,7 @@ For Live course types, the form requires an additional room field. The system ch
 
 #figure(
   image("../assets/gui/pick_room.png", width: 100%),
-  caption: [Room selection for a live course run — alternative flow A8.],
+  caption: [Room selection for a live course run],
 )
 
 
@@ -47,7 +47,7 @@ If the requested room is already booked for another live run at the same time, t
 
 #figure(
   image("../assets/gui/room_conflict.png", width: 100%),
-  caption: [Room conflict for the given time slot — alternative flow A8e3.],
+  caption: [Room conflict for the given time slot],
 )
 
 == Instructor Schedule Conflict (Alternative Flow A8A)
@@ -56,7 +56,7 @@ If the chosen instructor already teaches a run with overlapping days and times, 
 
 #figure(
   image("../assets/gui/instructor_conflict.png", width: 100%),
-  caption: [Instructor schedule conflict with replacement list — alternative flow A7.],
+  caption: [Instructor schedule conflict with replacement list],
 )
 
 == No Qualified Instructors Available (Alternative Flow A8B)
@@ -65,5 +65,5 @@ If no qualified instructor is free at the requested time, the system informs the
 
 #figure(
   image("../assets/gui/no_instructors.png", width: 100%),
-  caption: [No qualified instructors available at the given time — alternative flow A7b.],
+  caption: [No qualified instructors available at the given time],
 )

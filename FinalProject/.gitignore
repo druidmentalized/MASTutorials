@@ -1,5 +1,4 @@
-docs/sections/*.pdf
-docs/main.pdf
-docs/template.pdf
+docs/sections/**/*.pdf
+docs/*.pdf
 
 impl/data/

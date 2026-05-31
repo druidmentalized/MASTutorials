@@ -2,11 +2,9 @@
 
 === Justification
 
-_[Explain why performance is a critical concern for this system. Describe expected usage patterns, peak load scenarios, and how degraded performance would undermine the system's core objectives.]_
+The EduNexus system consists of interaction with large amount of courses, course runs, students, and registrations. If a manager is browsing through the list of courses or adding a course run, then he needs to be able to easily switch between these objects without any latency whatsoever. Waiting for some data from the system or waiting for verification of the teacher’s schedule would break up the planning process and defeat the whole purpose of having a central management tool.
 
 === Requirements
 
-- _[The system must support at least X concurrent users while maintaining response time thresholds defined below.]_
-- _[Core page / operation response time must not exceed X seconds under normal operating load.]_
-- _[The system must support a minimum of X records per user account without degradation in response time.]_
-- _[Add further performance requirements as applicable.]_
+- The system shall load any list of domain objects (courses, course runs, students, instructors) in under 3 seconds on standard hardware.
+- Navigating between associated objects via GUI (e.g. selecting a course and viewing its scheduled runs) shall produce results in under 1 second.

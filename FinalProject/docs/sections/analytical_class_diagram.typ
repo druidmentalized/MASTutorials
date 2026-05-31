@@ -2,4 +2,4 @@
 
 = Analytical Class Diagram
 
-#diagram("assets/class_analytical.pdf", caption: [Analytical Class Diagram. Source: Own work.])
+#diagram("assets/class_analytical.pdf", caption: [Analytical Class Diagram])

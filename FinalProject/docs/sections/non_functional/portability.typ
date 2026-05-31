@@ -2,11 +2,10 @@
 
 === Justification
 
-_[Explain why portability is relevant for this system. Describe the deployment environments, operating systems, and platforms the system is expected to support.]_
+The EduNexus is designed and evaluated via computers running within varying operating systems. Any dependencies relating to specific paths, APIs, and tools that are dependent on the platform may make the process unnecessarily complicated.
 
 === Requirements
 
-- _[The system must run without modification on [list target operating systems / environments].]_
-- _[The application must be containerisable using Docker to ensure environment-independent deployment.]_
-- _[Data import and export formats must adhere to open, non-proprietary standards.]_
-- _[Add further portability requirements as applicable.]_
+- The application must run without modification on the major desktop operating systems (Windows, macOS, Linux).
+- The system must not depend on absolute file paths or platform-specific environment assumptions.
+- The database file used for persistence must be stored in a location relative to the application and must be portable between machines without reconfiguration.

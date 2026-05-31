@@ -2,11 +2,9 @@
 
 === Justification
 
-_[Explain why maintainability is important for this system. Describe the expected lifecycle of the application, team size, and how poor maintainability would increase long-term costs.]_
+The EduNexus system is a system that has to continuously deliver certain results as lack of proper service may lead to unwanted suspensions of training. Some of the business rules included in the domain model include the detection of conflicts between teachers, dates associated with the enrollment process, prerequisites, and grade calculation, and these rules will continue to be valid even after updates have been implemented into the system. The lack of structure within the code makes it difficult to change just one business rule without interfering with another one.
 
 === Requirements
 
-- _[The codebase must follow established coding conventions and style guidelines for the chosen programming language.]_
-- _[Each module must have clearly defined responsibilities following the Single Responsibility Principle.]_
-- _[The system must include automated tests covering at least X% of business logic.]_
-- _[Add further maintainability requirements as applicable.]_
+- The codebase must follow established coding conventions and style guidelines for the chosen programming language.
+- Each class or module must have clearly defined responsibilities; business logic must be separated from persistence and GUI layers.
