@@ -1,3 +1,5 @@
+#import "../template.typ": diagram
+
 = Discussion of Design Decisions and Results of Dynamic Analysis
 
 == Class Extents Implementation
@@ -8,79 +10,86 @@ The Extent of each class is handled by *Exposed ORM* framework. Each class has a
 
 === Multi-Aspect Inheritance (Course)
 
-The analytical class diagram shows `Course {abstract}` with two independent `{disjoint, complete}` inheritance hierarchies along separate dimensions: `place` (Online / Live) and `availability` (Free / Paid). Kotlin does not support multiple inheritance of classes, so each dimension required a separate implementation decision.
+In the class diagram, `Course {abstract}` inherits from two `{disjoint, complete}` hierarchies along two different dimensions: `place` (Online / Live), and `availability` (Free / Paid). Multiple inheritance of classes is not supported by Kotlin, thus, different solution needed for each of the dimensions.
 
-*Place dimension — kept as a class hierarchy.* `Course` is declared `abstract`. `LiveCourse` and `OnlineCourse` extend it, each adding their dimension-specific attribute (`address` and `platformUrl` respectively). All three map to the single `Courses` table (single-table inheritance) with a `place : CoursePlace` enum discriminator column. The `{disjoint, complete}` constraint is enforced structurally: `Course.createInstance()` routes instantiation through a `when` on the `place` column, and only the two concrete subclasses can ever be returned. Querying a specific subtype (e.g. `LiveCourse.all()`) appends `WHERE place = 'LIVE'` automatically via an overridden `searchQuery`.
+*Place Dimension - class hierarchy is preserved.* `Course` is marked as `abstract`, `LiveCourse` and `OnlineCourse` inherit from it, each introducing one of its own attributes (`address` and `platformUrl` correspondingly). They all belong to `Courses` table (single-table inheritance strategy) which includes an enumeration column `place : CoursePlace`. The `{disjoint, complete}` constraint is enforced by implementation. The constructor `Course.createInstance()` instantiates one of two subclasses based on the value of `place` column using `when` keyword. Also, the search for a particular subclass (e.g. `LiveCourse.all()`) is implemented in a way that adds `WHERE place = 'LIVE'` automatically via overriding `searchQuery`.
 
-*Availability dimension — collapsed to an enum.* Retaining `FreeCourse` and `PaidCourse` as a second class hierarchy would produce four concrete leaf types (OnlineFree, OnlinePaid, LiveFree, LivePaid) with no behaviour differences between them. Instead, `availability : CourseAvailability` (FREE / PAID) is stored as an enum column on `Course`, alongside the conditionally nullable fields `sponsoredBy[0..1]` and `pricing[0..1]`. The `{disjoint, complete}` semantics are enforced in `Course.validate()`: a FREE course must have a non-blank `sponsoredBy` and null `pricing`; a PAID course must have `pricing > 0` and null `sponsoredBy`. The design class diagram shows this decision as `<<Enum>> CourseAvailability` linked to `Course`.
+*Availability Dimension - reduced to enum.* Creating four subtypes of `Course` (OnlineFree, OnlinePaid, LiveFree, LivePaid) with two hierarchies would result in no difference in behavior between those subclasses. Thus, `availability : CourseAvailability` enumeration column was introduced into `Course` entity which takes values `FREE` or `PAID`, along with `sponsoredBy[0..1]` and `pricing[0..1]` optional attributes. Again, the `{disjoint, complete}` relationship is ensured by implementation. In `Course.validate()` method, `FREE` course requires a non-empty `sponsoredBy` and `pricing == null`, while `PAID` course needs `pricing > 0` and `sponsoredBy == null`.
 
 === Overlapping Inheritance (User / Student / Instructor)
 
-The analytical diagram specifies `{overlapping, complete}` inheritance from `User` to `Student` and `Instructor` — a user must hold at least one role, and may hold both simultaneously. Kotlin's single-inheritance model cannot express this directly, so the roles are implemented as separate entities in separate tables: `Users`, `Students` (with a unique FK → `users`), and `Instructors` (with a unique FK → `users`). Navigation from `User` uses `optionalBackReferencedOn` for both: `val student by Student optionalBackReferencedOn Students.userId` and `val instructor by Instructor optionalBackReferencedOn Instructors.userId`. Both are nullable on the Kotlin side, reflecting that a given user record may or may not have a linked student or instructor row.
+The diagram states the following type of inheritance between User and its subclasses Student and Instructor, `{overlapping, complete}` — a user should have at least one role and can be a Student and Instructor at once. Since Kotlin is single-inheritance language, there was an option of using several separate entities as different tables with unique foreign keys pointing to users. These entities include Users table and two more tables — Students (having unique FK → users) and Instructors (also having unique FK → users). Accessing navigation from User class is performed using `optionalBackReferencedOn` for both cases as follows: `val student by Student optionalBackReferencedOn Students.userId` and `val instructor by Instructor optionalBackReferencedOn Instructors.userId`.
 
 == Association Implementation
 
 === Attribute Validations
 
-Validation is enforced by a `validate()` method called from overridden `companion.new()` factory methods in `Course`, `CourseRun`, and `Enrollment`. This ensures no instance can be persisted without passing all business-rule checks. Kotlin's `require()`, `check()`, and `checkNotNull()` are used throughout — they throw `IllegalArgumentException` or `IllegalStateException` with a descriptive message on failure.
+The validation process is executed through the `validate()` function that is invoked from overridden companion `new()` factory functions in the classes `Course`, `CourseRun`, and `Enrollment`. All entities will be required to pass the validation check before being stored in the database. Kotlin functions such as `require()`, `check()`, and `checkNotNull()` are extensively utilized, throwing `IllegalArgumentException` or `IllegalStateException` if the condition fails.
 
-Key constraints enforced:
+*Business rules enforced:*
 
-- *`Course`*: title length must not exceed `MAX_TITLE_LENGTH` (100, a system-wide constant); FREE courses must have a non-blank `sponsoredBy` and null `pricing`; PAID courses must have `pricing > 0` and null `sponsoredBy`; the `preceding` chain is traversed to ensure no cycle exists (a course cannot precede itself directly or transitively).
+- *`Course`*: The title of a Course should be limited to less than `MAX_TITLE_LENGTH` (100 characters, which is a constant for the whole system); FREE courses should provide a non-empty field `sponsoredBy` and a `pricing` equal to null; PAID courses should have a positive value in `pricing` field and a null field `sponsoredBy`; The `preceding` chain should be followed without loops (each Course cannot precede itself either directly or transitively).
 
-- *`CourseRun`*: `days` must be non-empty; `maxPeople` must be positive; the assigned instructor must appear in `course.qualifiedInstructors`; the instructor must not have any existing run whose days and time window overlap with the new run; only live courses may have a room assigned; live courses must have a room; the room must not be taken by another live run on overlapping days and times.
+- *`CourseRun`*: The list `days` should not be empty; `maxPeople` cannot be zero; an assigned teacher should belong to `course.qualifiedInstructors`; The same teacher shouldn't be involved in any other runs during `days` and `time` intervals; Only runs with live courses should have `room` assigned; The room should be available during specified days and time windows and can belong to a maximum of one run.
 
-- *`Enrollment`*: the course run must not be at capacity; today's date must be on or before `courseRun.startedAt`; the student must not already be enrolled in this run.
+- *`Enrollment`*: The number of enrolled participants cannot reach `course.maxPeople`; Current day should fall on or after `courseRun.startedAt`; Student cannot be enrolled in the same course run.
 
 === Optional Attributes
 
-Optional attributes from both diagrams are implemented as nullable columns in Exposed, surfacing as `T?` Kotlin types. The notable optional attributes are: `learningGoal[0..1]` on `Student`; `endedAt[0..1]` and `room[0..1]` on `CourseRun`; `sponsoredBy[0..1]` and `pricing[0..1]` on `Course` (conditional on availability); `platformUrl` on `OnlineCourse`; `address` on `LiveCourse`; and `precedingId` on `Course` (the self-referential optional association).
+Optional attributes taken from both diagramms are realized using nullable fields in Exposed framework and represented using `T?` Kotlin notation. The following attributes should be considered optional: `learningGoal[0..1]` for `Student`, `endedAt[0..1]` and `room[0..1]` for `CourseRun`, `sponsoredBy[0..1]` and `pricing[0..1]` for `Course` provided they are available, `platformUrl` for `OnlineCourse`,`address` on `LiveCourse`; and `precedingId` on `Course` (the self-referential optional association).
 
 === Multi-Value Attributes
 
-Exposed ORM does not natively support list-typed columns. Multi-value attributes are therefore stored as comma-separated `varchar` strings and exposed as typed lists via custom Kotlin getters and setters:
+ORM for Exposed does not include native support for list-valued columns. Thus, list-valued attributes are represented using commas-separated `varchar` values which are mapped to lists in Kotlin with the help of the respective getters and setters defined:
 
-- `Enrollment.grades` and `examGrades` are backed by `gradesRaw` and `examGradesRaw` (`String` columns). The getter splits on `","` and maps each token to `Int`; the setter validates that every value is in the range 1–5 before joining back to a string.
+- For `Enrollment.grades` and `examGrades` columns are represented by `gradesRaw` and `examGradesRaw` columns respectively. Getter uses `split(",")` followed by the mapping to `Int`, while setter checks whether all values fall into the interval 1..5 before creating a new `String` value.
 
-- `CourseRun.days : List<DayOfWeek>` is backed by `daysRaw : String`. The getter splits and maps each token to `DayOfWeek.valueOf(it)`.
+- For `CourseRun.days : List<DayOfWeek>` column is represented by `daysRaw : String` field. Getter also splits tokens and converts them to `DayOfWeek` using `valueOf`.
 
-This decision is made explicit in the design class diagram, which shows both the raw storage attribute and the derived list alongside the derivation formula (e.g. `/grades = gradesRaw -> split(",") -> map(String::toInt)`).
+It is clear from the design class diagram in which case we have an attribute backed by some another field and what formula connects them together (e.g. `/grades = gradesRaw -> split(",") -> map(String::toInt)`).
 
-=== Derived Attributes
+== Derived attributes
+Derived attributes are represented through Kotlin computed `val` property without backing storage column (with `/` prefix in the design diagram):
 
-Derived attributes are implemented as Kotlin computed `val` properties with no backing storage column (prefixed `/` on the design diagram):
-
-- `Enrollment.finalGrade : Double` — computes the average of all regular grades, then averages that result with each exam grade with equal weight.
-- `Enrollment.passed : Boolean` — `finalGrade >= PASSING_GRADE`, where `PASSING_GRADE = 3` is a companion constant.
-- `Enrollment.grades` and `examGrades` — also treated as derived, deserialized on each access from their raw string backing fields.
-- `CourseRun.days : List<DayOfWeek>` — derived from `daysRaw` on each access.
-- `Student.calculateGPA()` — average of `finalGrade` across all completed enrollments; returns `0.0` for a student with no completed runs.
-- `CourseRun.calculateSuccessRate()` — proportion of enrollments where `passed == true`; returns `0.0` for a run with no enrollments.
+- `Enrollment.finalGrade : Double` - calculates the average of all regular grades and then finds the mean between that sum and each exam grade.
+- `Enrollment.passed : Boolean` - `finalGrade >= PASSING_GRADE`, where `PASSING_GRADE = 3` is a companion constant.
+- `Enrollment.grades` and `examGrades` - also marked as derived; upon each access deserialize from the respective string backing field.
+- `CourseRun.days : List<DayOfWeek>` - also derived from `daysRaw` upon access.
+- `Student.calculateGPA()` - average of `finalGrade` of all completed enrollments; `0.0` in case the student did not complete any course run.
+- `CourseRun.calculateSuccessRate()` - ratio of enrollments for which `passed == true`; `0.0` if there were no enrollments.
 
 === General Association Implementation
 
-*One-to-many* associations are implemented using Exposed's `referrersOn` operator: `Course → Module`, `Student → Enrollment`, `CourseRun → Enrollment`, and `Instructor → CourseRun`. The "many" side holds the FK column; the "one" side navigates back via `referrersOn`.
+-One-to-many associations implemented with Exposed's `referrersOn` operator for: `Course → Module`, `Student → Enrollment`, `CourseRun → Enrollment`, `Instructor → CourseRun`. The "many" side keeps the foreign key column while the "one" side uses `referrersOn` to navigate.
 
-*Many-to-many* associations use junction tables and Exposed's `via` operator: `Course ↔ Tag` (via `CoursesTags`), `Module ↔ Material` (via `ModulesMaterials`), and `Instructor ↔ Course` qualifications (via `Qualifications`).
+-Many-to-many associations with Exposed's `via` operator for: `Course ↔ Tag` (junction table `CoursesTags`), `Module ↔ Material` (junction table `ModulesMaterials`), `Instructor ↔ Course` qualifications (junction table `Qualifications`).
 
-*Self-referential* association: `Course.preceding` is an optional self-reference (`optionalReferencedOn Courses.precedingId`); the inverse `Course.followUps` uses `optionalReferrersOn`. The DB column uses `onDelete = SET_NULL` so that deleting a preceding course does not cascade-delete its follow-ups.
+-Self-referencing association - `Course.preceding` is an optional self-reference (`optionalReferencedOn Courses.precedingId`). Its inverse - `Course.followUps` - uses `optionalReferrersOn`. The DB column is configured as `onDelete = SET_NULL`, so that deleting the "previously-taken" course does not delete all subsequent courses.
 
 === Qualified Association
 
-The `Module → Material` association is qualified by `materialUrl`, as shown on both the analytical and design class diagrams. The qualifier is implemented in `Module.byMaterialUrl(url: String): Material?`, which searches the module's `materials` collection for the entry whose `url` matches the qualifier value. The junction table `ModulesMaterials` stores (moduleId, materialId) pairs; qualifier-based lookup is resolved in memory after the collection is loaded by Exposed.
+The `Module → Material` association is qualified with `materialUrl`, indicated in the analytical and design class diagrams. The qualifier `materialUrl` implemented in `Module.byMaterialUrl(url: String): Material?` which searches the module's `materials` collection and finds the element with the same `url`. The junction table `ModulesMaterials` consists of pairs (moduleId, materialId); the qualifier-based lookup is done in memory after `materials` collection is fetched via Exposed.
 
 === Composition Association
 
-`Course → Module` is a composition (filled diamond). Modules have no identity or meaning outside their course and cannot be transferred to another. This is enforced at the database level: `Modules.courseId` uses `onDelete = ReferenceOption.CASCADE`, so deleting a `Course` row automatically deletes all its `Module` rows without any application-level intervention.
+`Course → Module` is a composition. Modules do not exist or are meaningful on their own but only within a course. This relation is enforced at the database level, via setting `Modules.courseId` as `onDelete = ReferenceOption.CASCADE`: removing `Course` row causes automatic removal of all related `Module` rows without application intervention.
 
 === Aggregation Association
 
-`Module → Material` is an aggregation (open diamond). Materials can be referenced by multiple modules simultaneously and exist independently of any single module. The junction table `ModulesMaterials` reflects this asymmetry: `moduleId` uses `onDelete = CASCADE` (removing a module removes the link), but `materialId` uses `onDelete = RESTRICT` (a material cannot be deleted while any module still references it). This preserves shared materials when individual modules are removed.
+`Module → Material` is an aggregation. Materials can be simultaneously referenced by several modules. At the same time, single material can exist without any modules. Junction table `ModulesMaterials` represents such a dependency by `moduleId` as `onDelete = CASCADE`: removal of the module leads to removal of the association with the material. In contrast, `materialId` is set as `onDelete = RESTRICT`: you cannot remove a material while it is referenced by other modules.
 
 === Association with Attributes (Enrollment)
 
-`Enrollment` is the association class between `Student` and `CourseRun`. It carries the attributes that belong to the relationship itself: `gradesRaw`, `examGradesRaw`, and the derived `finalGrade` and `passed`. A composite unique index on `(courseRunId, studentId)` in the `Enrollments` table prevents duplicate enrollments at the database level. The application-level check in `Enrollment.validate()` fires first and provides a descriptive error message, while the DB constraint acts as a final safety net.
+`Enrollment` serves as the association class between `Student` and `CourseRun`. It has the attributes associated with the relation (`gradesRaw`, `examGradesRaw`, and calculated attributes `finalGrade` and `passed`). Composite unique index `(courseRunId, studentId)` on the table `Enrollments` prevents duplicate enrollments in the database. The first-level validation `Enrollment.validate()` will trigger before, providing an understandable error message while acting as a safeguard measure.
 
 == Results of Dynamic Analysis
 
-_[This sub-section will be completed once the Use Case Scenario (Section 6), Activity Diagram (Section 7), and State Diagram (Section 8) are finalised. The changes to the design class diagram that arose from dynamic analysis — including the `status : RunStatus` attribute on `CourseRun` and the `RunStatus` enum (`SCHEDULED`, `ONGOING`, `COMPLETED`, `CANCELLED`, `ARCHIVED`) — will be documented here with explicit references to the diagrams that motivated each addition.]_
+Dynamic analysis of the use case *Create Course Run* and the state diagram helped to discover two omissions in the static model and introduce two more classes into the design class diagram.
+
+*`RunStatus` enum — due to the State Diagram.* Five different states can be assumed by a `CourseRun` according to the state diagram: `SCHEDULED`, `ONGOING`, `COMPLETED`, `CANCELLED`, and `ARCHIVED`. There was no indication of such states in the analytical diagram. Therefore, `<<Enum>> RunStatus` class was added that would enable the definition of the run state as a separate first-class value.
+
+*`status : RunStatus` attribute on `CourseRun` — due to the State Diagram.* With the introduction of the above enum type, a specific state should have been recorded somewhere in the `CourseRun` class. That was done via adding a property `status : RunStatus` to the latter class which is stored in an enumeration column of the `CoursesRuns` database table. The value of this property is initially set to `SCHEDULED` by the constructor `runCourse()` method, which corresponds to the first transition on the state diagram.
+
+*State transition methods on `CourseRun` — due to the State Diagram.* As follows from the diagram, there should be five methods defined for `CourseRun`: `runCourse()`, `closeEnrollments()`, `cancel()`, `endCourse()`, and `archiveRun()`. These five methods were added to the class. The guard condition `[endedAt != null]` in the last transition can be achieved through checking the `optional` attribute `endedAt[0..1]` of the `CourseRun`.
+
+*Constraint check logic proven by the Use Case Scenario.* Following the execution of the happy path, as well as the two alternative paths (the case of conflicting instructor's schedule and the case of the absence of free instructors), one concludes that the associations `Course -> qualifiedInstructors -> Instructor` and `Instructor -> coursesRuns -> CourseRun` described in the analytical diagram, are fully sufficient to check the constraints. Thus, no changes to the analytical model had to be made.

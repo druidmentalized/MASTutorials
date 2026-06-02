@@ -2,4 +2,4 @@
 
 = Design (Implementation) Class Diagram
 
-#diagram("assets/class_design.pdf", caption: [Design (Implementation) Class Diagram])
+#diagram("assets/dynamic_analysis.pdf", caption: [Design (Implementation) Class Diagram])
