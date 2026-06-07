@@ -45,7 +45,7 @@ fun FlowContent.createRunForm(runFormContext: RunFormContext, errorMsg: String? 
     runFormSection(
         runFormContext.courseId,
         "Create Run — ${runFormContext.courseTitle}",
-        "/courses/hx/$runFormContext.courseId/runs",
+        "/courses/hx/${runFormContext.courseId}/runs",
         errorMsg
     ) {
         instructorSelect(runFormContext.qualifiedInstructors, selectedId = null, highlight = false)
@@ -68,7 +68,6 @@ fun FlowContent.pickRoomContent(courseId: Int, formState: RunFormState, conflict
 
 fun FlowContent.instructorConflictContent(
     courseId: Int,
-    conflictingName: String,
     alternatives: List<InstructorItem>,
     formState: RunFormState
 ) {
@@ -76,7 +75,7 @@ fun FlowContent.instructorConflictContent(
         courseId,
         "Instructor not available",
         "/courses/hx/$courseId/runs",
-        "$conflictingName already teaches another run at the selected times."
+        "Chosen instructor already teaches another run at the selected times."
     ) {
         hiddenState(formState)
         instructorSelect(alternatives, selectedId = null, highlight = true)

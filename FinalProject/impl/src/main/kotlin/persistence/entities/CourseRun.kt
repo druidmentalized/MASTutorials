@@ -22,9 +22,17 @@ class CourseRun(id: EntityID<Int>) : IntEntity(id) {
         override fun new(init: CourseRun.() -> Unit) = super.new(init).also { it.validate() }
         override fun new(id: Int?, init: CourseRun.() -> Unit) = super.new(id, init).also { it.validate() }
 
-        fun roomTaken(room: String, days: List<DayOfWeek>, startTime: LocalTime, endTime: LocalTime): Boolean {
+        fun roomTaken(
+            room: String,
+            days: List<DayOfWeek>,
+            startTime: LocalTime,
+            endTime: LocalTime,
+            excludeRunId: EntityID<Int>? = null
+        ): Boolean {
             val otherRunsInRoom = find { CoursesRuns.room eq room }
             return otherRunsInRoom.any { other ->
+                other.id != excludeRunId
+                        &&
                 other.status in ACTIVE_STATUSES
                         &&
                 days.intersect(other.days.toSet()).isNotEmpty()
@@ -92,13 +100,14 @@ class CourseRun(id: EntityID<Int>) : IntEntity(id) {
     private fun validate() {
         require(days.isNotEmpty()) { "Courses run must have at least one day" }
         require(maxPeople > 0) { "Group limit must be positive" }
+        require(endedAt?.let{ startedAt < endedAt!! } ?: true) { "Course start time can't be later than its end time"}
         require(instructor in course.qualifiedInstructors) { "Instructor is not qualified for this course" }
-        require(instructor.freeFor(days, startTime, endTime)) { "Instructor already has a course run at this time" }
+        require(instructor.freeFor(days, startTime, endTime, excludeRunId = id)) { "Instructor already has a course run at this time" }
 
         when (course) {
             !is LiveCourse if room != null -> error("Only live courses can have a room assignment.")
             is LiveCourse if room == null -> error("Live courses must have a room specified.")
-            is LiveCourse if roomTaken(room!!, days, startTime, endTime) -> error("This live room is already booked at this time")
+            is LiveCourse if roomTaken(room!!, days, startTime, endTime, excludeRunId = id) -> error("This live room is already booked at this time")
         }
     }
 

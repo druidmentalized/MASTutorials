@@ -43,6 +43,11 @@ fun Route.courseHtmx() {
                 val runFormContext = getRunFormContext(courseId)
 
                 when (val check = checkRunConstraints(courseId, input, runFormContext.isLive)) {
+                    is RunConstraintCheck.DatesConflict ->
+                        call.respondHtmlFragment {
+                            createRunForm(runFormContext, "End date precedes start date.")
+                        }
+
                     is RunConstraintCheck.NoDaysSelected ->
                         call.respondHtmlFragment {
                             createRunForm(runFormContext, "Select at least one day.")
@@ -60,7 +65,6 @@ fun Route.courseHtmx() {
                     is RunConstraintCheck.InstructorConflict -> call.respondHtmlFragment {
                         instructorConflictContent(
                             courseId,
-                            check.conflictingName,
                             check.freeAlternatives,
                             input.formState
                         )

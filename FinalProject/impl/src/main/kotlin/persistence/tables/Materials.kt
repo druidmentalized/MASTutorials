@@ -6,4 +6,8 @@ object Materials : IntIdTable("materials") {
     val materialUrl = varchar("material_url", 255)
     val containsVideo = bool("contains_video")
     val estimatedStudyTime = integer("estimated_study_time")
+
+    init {
+        uniqueIndex("idx_url", materialUrl)
+    }
 }

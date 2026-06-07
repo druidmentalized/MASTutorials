@@ -33,19 +33,14 @@ fun createRun(courseId: Int, input: RunInput) = transaction {
 }
 
 fun checkRunConstraints(courseId: Int, input: RunInput, isLive: Boolean): RunConstraintCheck {
-    if (input.days.isEmpty()) return RunConstraintCheck.NoDaysSelected
-
+    val datesConflict = input.endedAt?.let { input.startedAt > input.endedAt } ?: false
     val freeInstructors = freeInstructorsFor(courseId, input.days, input.startTime, input.endTime)
 
     return when {
+        datesConflict -> RunConstraintCheck.DatesConflict
+        input.days.isEmpty() -> RunConstraintCheck.NoDaysSelected
         freeInstructors.isEmpty() -> RunConstraintCheck.NoFreeInstructors(input.days, input.startTime, input.endTime)
-
-        freeInstructors.none { it.id == input.instructorId } -> {
-            val conflictingName = getQualifiedInstructors(courseId)
-                .find { it.id == input.instructorId }?.name ?: "Instructor"
-            RunConstraintCheck.InstructorConflict(conflictingName, freeInstructors)
-        }
-
+        freeInstructors.none { it.id == input.instructorId } -> RunConstraintCheck.InstructorConflict(freeInstructors)
         isLive -> RunConstraintCheck.NeedsRoomSelection
         else -> RunConstraintCheck.Ready
     }

@@ -16,5 +16,6 @@ class Module(id: EntityID<Int>) : IntEntity(id) {
     var course by Course referencedOn Modules.courseId
     val materials by Material via ModulesMaterials
 
-    fun byMaterialUrl(url: String): Material? = materials.find { it.url == url }
+    val materialsMap: Map<String, Material> get() = materials.associateBy { it.url }
+    fun byMaterialUrl(url: String): Material? = materialsMap[url]
 }

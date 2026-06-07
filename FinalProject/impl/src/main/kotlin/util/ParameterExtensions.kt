@@ -7,12 +7,8 @@ import kotlinx.datetime.LocalDate
 import mas.finalproject.models.run.RunFormState
 import mas.finalproject.models.run.RunInput
 
-// TODO: check
 fun Parameters.requireInt(name: String): Int =
     get(name)?.toIntOrNull() ?: throw BadRequestException("Missing or invalid parameter: $name")
-
-fun Parameters.requireString(name: String): String =
-    get(name)?.takeIf { it.isNotBlank() } ?: throw BadRequestException("Missing parameter: $name")
 
 fun Parameters.parseRunInput(): RunInput {
     val instructorId = requireInt("instructorId")

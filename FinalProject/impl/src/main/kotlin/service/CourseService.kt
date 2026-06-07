@@ -3,7 +3,6 @@ package mas.finalproject.service
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalTime
 import mas.finalproject.models.course.CourseItem
-import mas.finalproject.models.course.toItem
 import mas.finalproject.models.course.toItems
 import mas.finalproject.models.instructor.InstructorItem
 import mas.finalproject.models.instructor.toItems
@@ -18,16 +17,8 @@ fun listCourses(): List<CourseItem> = transaction {
     Course.all().with(Course::courseRuns).toItems()
 }
 
-fun getCourse(id: Int): CourseItem = transaction {
-    Course.findById(id)?.toItem() ?: error("Course $id not found")
-}
-
 fun getRunFormContext(courseId: Int): RunFormContext = transaction {
     Course.findById(courseId)?.toRunFormContext() ?: error("Course $courseId not found")
-}
-
-fun getQualifiedInstructors(courseId: Int): List<InstructorItem> = transaction {
-    Course.findById(courseId)?.qualifiedInstructors?.toItems() ?: emptyList()
 }
 
 fun freeInstructorsFor(courseId: Int, days: List<DayOfWeek>, startTime: LocalTime, endTime: LocalTime): List<InstructorItem> = transaction {

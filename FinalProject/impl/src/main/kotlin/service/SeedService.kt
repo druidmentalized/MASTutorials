@@ -59,6 +59,179 @@ fun seedIfEmpty() = transaction {
         pricing = BigDecimal("499.00"); address = "Main Campus B2"
         createdAt = LocalDate(2024, 3, 1)
     }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+   LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
+
+    LiveCourse.new {
+        title = "Web Development Basics"; availability = CourseAvailability.PAID
+        pricing = BigDecimal("499.00"); address = "Main Campus B2"
+        createdAt = LocalDate(2024, 3, 1)
+    }
     val introDB = OnlineCourse.new {
         title = "Intro to Databases"; availability = CourseAvailability.PAID
         pricing = BigDecimal("399.00"); platformUrl = "https://edunexus.io/intro-db"

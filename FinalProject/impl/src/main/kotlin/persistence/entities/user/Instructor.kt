@@ -22,12 +22,20 @@ class Instructor(id: EntityID<Int>) : IntEntity(id) {
     val qualifications by Course via Qualifications
     val coursesRuns by CourseRun referrersOn CoursesRuns.instructorId
 
-    fun freeFor(days: List<DayOfWeek>, startTime: LocalTime, endTime: LocalTime): Boolean {
-        val otherRuns = coursesRuns.filter { it.id != this.id && it.status in ACTIVE_STATUSES }
+    fun freeFor(
+        days: List<DayOfWeek>,
+        startTime: LocalTime,
+        endTime: LocalTime,
+        excludeRunId: EntityID<Int>? = null
+    ): Boolean {
+        val otherRuns = coursesRuns.filter { it.id != excludeRunId && it.status in ACTIVE_STATUSES }
         return otherRuns.none { other ->
             days.intersect(other.days.toSet()).isNotEmpty()
                     &&
             timesOverlap(startTime, endTime, other.startTime, other.endTime)
         }
+    }
+
+    fun addQualification(course: Course) {
     }
 }
