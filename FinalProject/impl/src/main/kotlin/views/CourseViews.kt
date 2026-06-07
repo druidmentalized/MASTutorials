@@ -11,13 +11,11 @@ import mas.finalproject.models.enrollment.EnrollmentItem
 import mas.finalproject.models.run.RunItem
 import mas.finalproject.persistence.tables.courses.CourseAvailability
 
-fun FlowContent.coursesList(courses: List<CourseItem>, selectedId: Int?, oob: Boolean = false) {
-    if (!oob) h2("font-semibold text-slate-900 mb-3") { +"Courses" }
+fun FlowContent.coursesList(courses: List<CourseItem>, selectedId: Int?) {
+    h2("shrink-0 font-semibold text-slate-900 mb-3") { +"Courses" }
 
-    ul("space-y-1") {
+    ul("space-y-1 flex-1 lg:overflow-y-auto min-h-0") {
         id = HtmxIds.COURSES_LIST
-        if (oob) attributes["hx-swap-oob"] = "outerHTML"
-
         courses.forEach { courseItem(it, it.id == selectedId) }
     }
 }
@@ -43,7 +41,7 @@ private fun UL.courseItem(course: CourseItem, isSelected: Boolean) {
 }
 
 fun FlowContent.runsList(courseTitle: String, courseId: Int, runs: List<RunItem>) {
-    div("flex items-center justify-between gap-3 mb-3") {
+    div("shrink-0 flex items-center justify-between gap-3 mb-3") {
         h2("font-semibold text-slate-900 truncate") { +courseTitle }
         button(classes = "shrink-0 whitespace-nowrap bg-violet-500 hover:bg-violet-600 text-white text-sm px-3 py-1.5 rounded") {
             attributes.hx {
@@ -60,7 +58,7 @@ fun FlowContent.runsList(courseTitle: String, courseId: Int, runs: List<RunItem>
         return
     }
 
-    ul("space-y-2") { runs.forEach { runItem(it) } }
+    ul("space-y-2 flex-1 lg:overflow-y-auto min-h-0") { runs.forEach { runItem(it) } }
 }
 
 private fun UL.runItem(run: RunItem) {
@@ -79,14 +77,14 @@ private fun UL.runItem(run: RunItem) {
 }
 
 fun FlowContent.enrollmentsList(enrollments: List<EnrollmentItem>) {
-    h2("font-semibold text-slate-900 mb-3") { +"Enrollments" }
+    h2("shrink-0 font-semibold text-slate-900 mb-3") { +"Enrollments" }
 
     if (enrollments.isEmpty()) {
         p("text-sm text-slate-400") { +"No enrollments yet." }
         return
     }
 
-    ul("space-y-2") { enrollments.forEach { enrollmentItem(it) } }
+    ul("space-y-2 flex-1 lg:overflow-y-auto min-h-0") { enrollments.forEach { enrollmentItem(it) } }
 }
 
 private fun UL.enrollmentItem(enrollment: EnrollmentItem) {

@@ -1,6 +1,7 @@
 package mas.finalproject.service
 
 import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import mas.finalproject.models.course.CourseItem
 import mas.finalproject.models.course.toItems
@@ -21,15 +22,29 @@ fun getRunFormContext(courseId: Int): RunFormContext = transaction {
     Course.findById(courseId)?.toRunFormContext() ?: error("Course $courseId not found")
 }
 
-fun freeInstructorsFor(courseId: Int, days: List<DayOfWeek>, startTime: LocalTime, endTime: LocalTime): List<InstructorItem> = transaction {
+fun freeInstructorsFor(
+    courseId: Int,
+    days: List<DayOfWeek>,
+    startTime: LocalTime,
+    endTime: LocalTime,
+    startedAt: LocalDate,
+    endedAt: LocalDate?
+): List<InstructorItem> = transaction {
     Course.findById(courseId)
         ?.qualifiedInstructors
-        ?.filter { it.freeFor(days, startTime, endTime) }
+        ?.filter { it.freeFor(days, startTime, endTime, startedAt, endedAt) }
         ?.toItems()
         ?: emptyList()
 }
 
-fun isRoomTaken(room: String, days: List<DayOfWeek>, startTime: LocalTime, endTime: LocalTime): Boolean = transaction {
-    CourseRun.roomTaken(room, days, startTime, endTime)
+fun isRoomTaken(
+    room: String,
+    days: List<DayOfWeek>,
+    startTime: LocalTime,
+    endTime: LocalTime,
+    startedAt: LocalDate,
+    endedAt: LocalDate?
+): Boolean = transaction {
+    CourseRun.roomTaken(room, days, startTime, endTime, startedAt, endedAt)
 }
 

@@ -10,20 +10,19 @@ import kotlinx.html.*
 import mas.finalproject.models.instructor.InstructorItem
 import mas.finalproject.models.run.RunFormContext
 import mas.finalproject.models.run.RunFormState
+import mas.finalproject.routes.course.COURSES_PANEL_CSS
 import mas.finalproject.routes.course.ENROLLMENTS_PANEL_CSS
-import mas.finalproject.routes.course.RUNS_PANEL_CSS
 import mas.finalproject.util.abbr
 
 private const val LABEL_CSS = "block text-sm text-slate-700 mb-1"
 private const val INPUT_CSS = "w-full border border-slate-300 rounded px-3 py-2 text-sm"
 
+private const val HX_SWAP_OOB = "hx-swap-oob"
+
 
 fun FlowContent.runSuccessContent(courseId: Int) {
-    aside(ENROLLMENTS_PANEL_CSS) {
-        this.id = HtmxIds.ENROLLMENTS_PANEL
-        attributes["hx-swap-oob"] = "outerHTML"
-    }
-    section("$RUNS_PANEL_CSS px-4 sm:px-6 py-12 sm:py-16 text-center") {
+    hideSidePanels()
+    section("col-span-12 px-4 sm:px-6 py-12 sm:py-16 text-center lg:overflow-y-auto") {
         this.id = HtmxIds.RUNS_PANEL
         div("w-10 h-10 mx-auto rounded-full bg-emerald-200 flex items-center justify-center") {
             span("text-emerald-700 text-xl leading-none") { +"✓" }
@@ -109,29 +108,28 @@ private fun FlowContent.runFormSection(
     errorMsg: String? = null,
     content: FORM.() -> Unit
 ) {
-    aside(ENROLLMENTS_PANEL_CSS) {
-        this.id = HtmxIds.ENROLLMENTS_PANEL
-        attributes["hx-swap-oob"] = "outerHTML"
-    }
-    section("$RUNS_PANEL_CSS px-4 sm:px-6 py-4") {
+    hideSidePanels()
+    section("col-span-12 px-4 sm:px-6 py-4 lg:overflow-y-auto") {
         id = HtmxIds.RUNS_PANEL
-        button(classes = "text-xs text-slate-500 hover:text-slate-700") {
-            attributes.hx {
-                get = "/courses/hx/$courseId/runs"
-                target = HtmxIds.RUNS_PANEL.asHxTarget()
-                swap = HxSwap.outerHtml
+        div("max-w-xl mx-auto") {
+            button(classes = "text-xs text-slate-500 hover:text-slate-700") {
+                attributes.hx {
+                    get = "/courses/hx/$courseId/runs"
+                    target = HtmxIds.RUNS_PANEL.asHxTarget()
+                    swap = HxSwap.outerHtml
+                }
+                +"← Back"
             }
-            +"← Back"
-        }
-        h1("text-xl font-semibold text-slate-900 mt-3") { +title }
-        if (errorMsg != null) errorBanner(errorMsg)
-        form(classes = "mt-6 space-y-4") {
-            attributes.hx {
-                post = formAction
-                target = HtmxIds.RUNS_PANEL.asHxTarget()
-                swap = HxSwap.outerHtml
+            h1("text-xl font-semibold text-slate-900 mt-3") { +title }
+            if (errorMsg != null) errorBanner(errorMsg)
+            form(classes = "mt-6 space-y-4") {
+                attributes.hx {
+                    post = formAction
+                    target = HtmxIds.RUNS_PANEL.asHxTarget()
+                    swap = HxSwap.outerHtml
+                }
+                content()
             }
-            content()
         }
     }
 }
@@ -251,4 +249,15 @@ private fun FlowContent.hiddenState(state: RunFormState) {
     input(type = InputType.hidden) { name = "endTime"; value = state.endTime }
     input(type = InputType.hidden) { name = "maxPeople"; value = state.maxPeople }
     state.days.forEach { day -> input(type = InputType.hidden) { name = "days"; value = day } }
+}
+
+private fun FlowContent.hideSidePanels() {
+    section("$COURSES_PANEL_CSS hidden") {
+        this.id = HtmxIds.COURSES_PANEL
+        attributes[HX_SWAP_OOB] = "outerHTML"
+    }
+    aside("$ENROLLMENTS_PANEL_CSS hidden") {
+        this.id = HtmxIds.ENROLLMENTS_PANEL
+        attributes[HX_SWAP_OOB] = "outerHTML"
+    }
 }

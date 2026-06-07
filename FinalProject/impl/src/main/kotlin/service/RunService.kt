@@ -34,7 +34,7 @@ fun createRun(courseId: Int, input: RunInput) = transaction {
 
 fun checkRunConstraints(courseId: Int, input: RunInput, isLive: Boolean): RunConstraintCheck {
     val datesConflict = input.endedAt?.let { input.startedAt > input.endedAt } ?: false
-    val freeInstructors = freeInstructorsFor(courseId, input.days, input.startTime, input.endTime)
+    val freeInstructors = freeInstructorsFor(courseId, input.days, input.startTime, input.endTime, input.startedAt, input.endedAt)
 
     return when {
         datesConflict -> RunConstraintCheck.DatesConflict

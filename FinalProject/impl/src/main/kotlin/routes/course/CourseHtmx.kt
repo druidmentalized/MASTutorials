@@ -3,6 +3,7 @@ package mas.finalproject.routes.course
 import io.ktor.server.html.*
 import io.ktor.server.request.*
 import io.ktor.server.routing.*
+import kotlinx.html.aside
 import kotlinx.html.id
 import kotlinx.html.section
 import mas.finalproject.models.run.RunConstraintCheck
@@ -24,7 +25,16 @@ fun Route.courseHtmx() {
                     id = HtmxIds.RUNS_PANEL
                     runsList(selected.title, courseId, selected.runs)
                 }
-                coursesList(courses, courseId, oob = true)
+                section(COURSES_PANEL_CSS) {
+                    id = HtmxIds.COURSES_PANEL
+                    attributes["hx-swap-oob"] = "outerHTML"
+                    coursesList(courses, courseId)
+                }
+                aside(ENROLLMENTS_PANEL_CSS) {
+                    id = HtmxIds.ENROLLMENTS_PANEL
+                    attributes["hx-swap-oob"] = "outerHTML"
+                    enrollmentsList(emptyList())
+                }
             }
         }
 
@@ -86,7 +96,7 @@ fun Route.courseHtmx() {
                 val input = call.receiveParameters().parseRunInput()
                 val room = requireNotNull(input.room) { "Room name must not be null" }
 
-                if (isRoomTaken(room, input.days, input.startTime, input.endTime)) {
+                if (isRoomTaken(room, input.days, input.startTime, input.endTime, input.startedAt, input.endedAt)) {
                     call.respondHtmlFragment {
                         pickRoomContent(
                             courseId,
