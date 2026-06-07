@@ -1,4 +1,4 @@
-package mas.finalproject.domain.run
+package mas.finalproject.models.run
 
 data class RunFormState(
     val instructorId: String = "",

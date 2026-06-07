@@ -1,6 +1,6 @@
 package mas.finalproject.persistence.entities.course
 
-import mas.finalproject.domain.course.CourseEstimate
+import mas.finalproject.models.course.CourseEstimate
 import mas.finalproject.persistence.entities.CourseRun
 import mas.finalproject.persistence.entities.Module
 import mas.finalproject.persistence.entities.Tag

@@ -4,9 +4,10 @@ import io.ktor.http.Parameters
 import io.ktor.server.plugins.BadRequestException
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import mas.finalproject.domain.run.RunFormState
-import mas.finalproject.domain.run.RunInput
+import mas.finalproject.models.run.RunFormState
+import mas.finalproject.models.run.RunInput
 
+// TODO: check
 fun Parameters.requireInt(name: String): Int =
     get(name)?.toIntOrNull() ?: throw BadRequestException("Missing or invalid parameter: $name")
 
@@ -22,7 +23,7 @@ fun Parameters.parseRunInput(): RunInput {
     val endTime = parseTime(get("endTime") ?: "12:00")
     val days = getAll("days")?.map { DayOfWeek.valueOf(it) } ?: emptyList()
     val maxPeople = get("maxPeople")?.toIntOrNull() ?: 20
-    val room = get("room") ?: ""
+    val room = get("room")
 
     return RunInput(
         instructorId = instructorId,
@@ -41,7 +42,7 @@ fun Parameters.parseRunInput(): RunInput {
             endTime = get("endTime") ?: "12:00",
             days = getAll("days") ?: emptyList(),
             maxPeople = maxPeople.toString(),
-            room = room
+            room = room ?: ""
         )
     )
 }

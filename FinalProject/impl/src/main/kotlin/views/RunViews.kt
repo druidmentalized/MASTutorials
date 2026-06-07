@@ -7,8 +7,9 @@ import io.ktor.htmx.html.*
 import io.ktor.utils.io.*
 import kotlinx.datetime.DayOfWeek
 import kotlinx.html.*
-import mas.finalproject.domain.instructor.InstructorItem
-import mas.finalproject.domain.run.RunFormState
+import mas.finalproject.models.instructor.InstructorItem
+import mas.finalproject.models.run.RunFormContext
+import mas.finalproject.models.run.RunFormState
 import mas.finalproject.util.abbr
 
 private const val LABEL_CSS = "block text-sm text-slate-700 mb-1"
@@ -17,11 +18,11 @@ private const val INPUT_CSS = "w-full border border-slate-300 rounded px-3 py-2 
 
 fun FlowContent.runSuccessContent(courseId: Int) {
     aside("col-span-4") {
-        this.id = "enrollments-panel"
+        this.id = HtmxIds.ENROLLMENTS_PANEL
         attributes["hx-swap-oob"] = "outerHTML"
     }
     section("col-span-5 px-6 py-16 text-center") {
-        this.id = "runs-panel"
+        this.id = HtmxIds.RUNS_PANEL
         div("w-10 h-10 mx-auto rounded-full bg-emerald-200 flex items-center justify-center") {
             span("text-emerald-700 text-xl leading-none") { +"✓" }
         }
@@ -31,7 +32,7 @@ fun FlowContent.runSuccessContent(courseId: Int) {
             button(classes = "bg-violet-500 hover:bg-violet-600 text-white text-sm px-4 py-2 rounded") {
                 attributes.hx {
                     get = "/courses/hx/$courseId/runs"
-                    target = "#runs-panel"
+                    target = HtmxIds.RUNS_PANEL.asHxTarget()
                     swap = HxSwap.outerHtml
                 }
                 +"Back to runs"
@@ -40,14 +41,19 @@ fun FlowContent.runSuccessContent(courseId: Int) {
     }
 }
 
-fun FlowContent.createRunForm(courseId: Int, courseTitle: String, instructors: List<InstructorItem>, isLive: Boolean, errorMsg: String? = null) {
-    runFormSection(courseId, "Create Run — $courseTitle", "/courses/hx/$courseId/runs", errorMsg) {
-        instructorSelect(instructors, selectedId = null, highlight = false)
+fun FlowContent.createRunForm(runFormContext: RunFormContext, errorMsg: String? = null) {
+    runFormSection(
+        runFormContext.courseId,
+        "Create Run — ${runFormContext.courseTitle}",
+        "/courses/hx/$runFormContext.courseId/runs",
+        errorMsg
+    ) {
+        instructorSelect(runFormContext.qualifiedInstructors, selectedId = null, highlight = false)
         dateRow()
         timeRow()
         daysCheckboxes(emptyList())
         maxPeopleField()
-        formButtons(courseId, if (isLive) "Continue" else "Create")
+        formButtons(runFormContext.courseId, if (runFormContext.isLive) "Continue" else "Create")
     }
 }
 
@@ -103,15 +109,15 @@ private fun FlowContent.runFormSection(
     content: FORM.() -> Unit
 ) {
     aside("col-span-4") {
-        this.id = "enrollments-panel"
+        this.id = HtmxIds.ENROLLMENTS_PANEL
         attributes["hx-swap-oob"] = "outerHTML"
     }
     section("col-span-5 px-6 py-4") {
-        id = "runs-panel"
+        id = HtmxIds.RUNS_PANEL
         button(classes = "text-xs text-slate-500 hover:text-slate-700") {
             attributes.hx {
                 get = "/courses/hx/$courseId/runs"
-                target = "#runs-panel"
+                target = HtmxIds.RUNS_PANEL.asHxTarget()
                 swap = HxSwap.outerHtml
             }
             +"← Back"
@@ -121,7 +127,7 @@ private fun FlowContent.runFormSection(
         form(classes = "mt-6 space-y-4") {
             attributes.hx {
                 post = formAction
-                target = "#runs-panel"
+                target = HtmxIds.RUNS_PANEL.asHxTarget()
                 swap = HxSwap.outerHtml
             }
             content()
@@ -225,7 +231,7 @@ private fun FlowContent.formButtons(courseId: Int, submitLabel: String) {
         ) {
             attributes.hx {
                 get = "/courses/hx/$courseId/runs"
-                target = "#runs-panel"
+                target = HtmxIds.RUNS_PANEL.asHxTarget()
                 swap = HxSwap.outerHtml
             }
             +"Cancel"

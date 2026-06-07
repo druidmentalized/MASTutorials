@@ -1,4 +1,4 @@
-package mas.finalproject.domain.run
+package mas.finalproject.models.run
 
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -12,6 +12,6 @@ data class RunInput(
     val endTime: LocalTime,
     val days: List<DayOfWeek>,
     val maxPeople: Int,
-    val room: String,
+    val room: String?,
     val formState: RunFormState
 )

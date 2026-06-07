@@ -9,10 +9,8 @@ import mas.finalproject.persistence.tables.Enrollments
 import mas.finalproject.persistence.tables.courses.runs.CoursesRuns
 import mas.finalproject.persistence.tables.courses.runs.RunStatus
 import mas.finalproject.util.timesOverlap
-import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.eq
-import org.jetbrains.exposed.v1.core.neq
 import org.jetbrains.exposed.v1.dao.IntEntity
 import org.jetbrains.exposed.v1.dao.IntEntityClass
 
@@ -23,6 +21,17 @@ class CourseRun(id: EntityID<Int>) : IntEntity(id) {
 
         override fun new(init: CourseRun.() -> Unit) = super.new(init).also { it.validate() }
         override fun new(id: Int?, init: CourseRun.() -> Unit) = super.new(id, init).also { it.validate() }
+
+        fun roomTaken(room: String, days: List<DayOfWeek>, startTime: LocalTime, endTime: LocalTime): Boolean {
+            val otherRunsInRoom = find { CoursesRuns.room eq room }
+            return otherRunsInRoom.any { other ->
+                other.status in ACTIVE_STATUSES
+                        &&
+                days.intersect(other.days.toSet()).isNotEmpty()
+                        &&
+                timesOverlap(startTime, endTime, other.startTime, other.endTime)
+            }
+        }
     }
 
     var startedAt by CoursesRuns.startedAt
@@ -36,7 +45,9 @@ class CourseRun(id: EntityID<Int>) : IntEntity(id) {
     private var daysRaw by CoursesRuns.daysRaw
     var days: List<DayOfWeek>
         get() = daysRaw.split(",").map { DayOfWeek.valueOf(it) }
-        set(value) { daysRaw = value.joinToString(",") { it.name } }
+        set(value) {
+            daysRaw = value.joinToString(",") { it.name }
+        }
 
     var course by Course referencedOn CoursesRuns.courseId
     var instructor by Instructor referencedOn CoursesRuns.instructorId
@@ -52,7 +63,12 @@ class CourseRun(id: EntityID<Int>) : IntEntity(id) {
     }
 
     fun cancel() {
-        require(status in setOf(RunStatus.SCHEDULED, RunStatus.ONGOING)) { "Can only cancel a scheduled or ongoing run" }
+        require(
+            status in setOf(
+                RunStatus.SCHEDULED,
+                RunStatus.ONGOING
+            )
+        ) { "Can only cancel a scheduled or ongoing run" }
         status = RunStatus.CANCELLED
     }
 
@@ -77,29 +93,12 @@ class CourseRun(id: EntityID<Int>) : IntEntity(id) {
         require(days.isNotEmpty()) { "Courses run must have at least one day" }
         require(maxPeople > 0) { "Group limit must be positive" }
         require(instructor in course.qualifiedInstructors) { "Instructor is not qualified for this course" }
-        require(instructorFree()) { "Instructor already has a course run at this time" }
+        require(instructor.freeFor(days, startTime, endTime)) { "Instructor already has a course run at this time" }
 
         when (course) {
             !is LiveCourse if room != null -> error("Only live courses can have a room assignment.")
             is LiveCourse if room == null -> error("Live courses must have a room specified.")
-            is LiveCourse if roomTaken() -> error("This live room is already booked at this time")
-        }
-    }
-
-    private fun instructorFree(): Boolean {
-        val otherRuns = instructor.coursesRuns.filter { it.id != this.id && it.status in ACTIVE_STATUSES }
-        return otherRuns.none { other ->
-            days.intersect(other.days.toSet()).isNotEmpty() &&
-            timesOverlap(startTime, endTime, other.startTime, other.endTime)
-        }
-    }
-
-    private fun roomTaken(): Boolean {
-        val otherRunsInRoom = find { CoursesRuns.room eq room and (CoursesRuns.id neq this.id) }
-        return otherRunsInRoom.any { other ->
-            other.status in ACTIVE_STATUSES &&
-            days.intersect(other.days.toSet()).isNotEmpty() &&
-            timesOverlap(startTime, endTime, other.startTime, other.endTime)
+            is LiveCourse if roomTaken(room!!, days, startTime, endTime) -> error("This live room is already booked at this time")
         }
     }
 

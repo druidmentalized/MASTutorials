@@ -6,55 +6,19 @@ import io.ktor.htmx.*
 import io.ktor.htmx.html.*
 import io.ktor.utils.io.*
 import kotlinx.html.*
-import mas.finalproject.domain.course.CourseItem
-import mas.finalproject.domain.enrollment.EnrollmentItem
-import mas.finalproject.domain.run.RunItem
+import mas.finalproject.models.course.CourseItem
+import mas.finalproject.models.enrollment.EnrollmentItem
+import mas.finalproject.models.run.RunItem
 import mas.finalproject.persistence.tables.courses.CourseAvailability
 
 fun FlowContent.coursesList(courses: List<CourseItem>, selectedId: Int?, oob: Boolean = false) {
     if (!oob) h2("font-semibold text-slate-900 mb-3") { +"Courses" }
 
     ul("space-y-1") {
-        id = "courses-list"
+        id = HtmxIds.COURSES_LIST
         if (oob) attributes["hx-swap-oob"] = "outerHTML"
 
-        courses.forEach { course -> courseItem(course, course.id == selectedId) }
-    }
-}
-
-fun FlowContent.runsList(courseTitle: String, courseId: Int, runs: List<RunItem>) {
-    div("flex items-center justify-between mb-3") {
-        h2("font-semibold text-slate-900") { +courseTitle }
-        button(classes = "bg-violet-500 hover:bg-violet-600 text-white text-sm px-3 py-1.5 rounded") {
-            attributes.hx {
-                get = "/courses/hx/$courseId/runs/new"
-                target = "#runs-panel"
-                swap = HxSwap.outerHtml
-            }
-            +"+ Create Run"
-        }
-    }
-
-    if (runs.isEmpty()) {
-        p("text-sm text-slate-400 mt-4") { +"No runs yet." }
-        return
-    }
-
-    ul("space-y-2") {
-        runs.forEach { run ->
-            li("block border border-slate-200 hover:border-violet-300 rounded p-3 cursor-pointer") {
-                attributes.hx {
-                    get = "/runs/hx/${run.id}/enrollments"
-                    target = "#enrollments-panel"
-                    swap = HxSwap.outerHtml
-                }
-                div("flex items-center justify-between text-sm") {
-                    span { +run.dateRange }
-                    span("text-xs px-2 py-0.5 rounded ${run.badgeCss}") { +run.status.name }
-                }
-                div("text-xs text-slate-500 mt-1") { +run.scheduleLabel }
-            }
-        }
+        courses.forEach { courseItem(it, it.id == selectedId) }
     }
 }
 
@@ -68,13 +32,49 @@ private fun UL.courseItem(course: CourseItem, isSelected: Boolean) {
     li(itemCss) {
         attributes.hx {
             get = "/courses/hx/${course.id}/runs"
-            target = "#runs-panel"
+            target = HtmxIds.RUNS_PANEL.asHxTarget()
             swap = HxSwap.outerHtml
         }
         div {
             div { +course.title }
             div("text-xs text-slate-400 mt-0.5") { +"$typeLabel · $priceLabel" }
         }
+    }
+}
+
+fun FlowContent.runsList(courseTitle: String, courseId: Int, runs: List<RunItem>) {
+    div("flex items-center justify-between mb-3") {
+        h2("font-semibold text-slate-900") { +courseTitle }
+        button(classes = "bg-violet-500 hover:bg-violet-600 text-white text-sm px-3 py-1.5 rounded") {
+            attributes.hx {
+                get = "/courses/hx/$courseId/runs/new"
+                target = HtmxIds.RUNS_PANEL.asHxTarget()
+                swap = HxSwap.outerHtml
+            }
+            +"+ Create Run"
+        }
+    }
+
+    if (runs.isEmpty()) {
+        p("text-sm text-slate-400 mt-4") { +"No runs yet." }
+        return
+    }
+
+    ul("space-y-2") { runs.forEach { runItem(it) } }
+}
+
+private fun UL.runItem(run: RunItem) {
+    li("block border border-slate-200 hover:border-violet-300 rounded p-3 cursor-pointer") {
+        attributes.hx {
+            get = "/runs/hx/${run.id}/enrollments"
+            target = HtmxIds.ENROLLMENTS_PANEL.asHxTarget()
+            swap = HxSwap.outerHtml
+        }
+        div("flex items-center justify-between text-sm") {
+            span { +run.dateRange }
+            span("text-xs px-2 py-0.5 rounded ${run.badgeCss}") { +run.status.name }
+        }
+        div("text-xs text-slate-500 mt-1") { +run.scheduleLabel }
     }
 }
 
@@ -86,14 +86,14 @@ fun FlowContent.enrollmentsList(enrollments: List<EnrollmentItem>) {
         return
     }
 
-    ul("space-y-1") {
-        enrollments.forEach { enrollment ->
-            li("flex items-center justify-between px-3 py-2 rounded text-sm") {
-                span { +enrollment.studentName }
-                span(if (enrollment.passed) "text-emerald-700" else "text-rose-600") {
-                    +(if (enrollment.passed) "Passed" else "Failed")
-                }
-            }
+    ul("space-y-2") { enrollments.forEach { enrollmentItem(it) } }
+}
+
+private fun UL.enrollmentItem(enrollment: EnrollmentItem) {
+    li("flex items-center justify-between px-3 py-2 rounded text-sm") {
+        span { +enrollment.studentName }
+        span(if (enrollment.passed) "text-emerald-700" else "text-rose-600") {
+            +(if (enrollment.passed) "Passed" else "Failed")
         }
     }
 }

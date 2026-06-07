@@ -19,9 +19,9 @@ import org.jetbrains.exposed.v1.jdbc.insertAndGetId
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import java.math.BigDecimal
 
-private const val MON_WED     = "MONDAY,WEDNESDAY"
+private const val MON_WED = "MONDAY,WEDNESDAY"
 private const val MON_WED_FRI = "MONDAY,WEDNESDAY,FRIDAY"
-private const val TUE_THU     = "TUESDAY,THURSDAY"
+private const val TUE_THU = "TUESDAY,THURSDAY"
 
 fun seedIfEmpty() = transaction {
     if (Course.count() > 0L) return@transaction
@@ -31,25 +31,26 @@ fun seedIfEmpty() = transaction {
         this.registeredAt = LocalDate(2024, 1, 1); this.isAdmin = false
     }
 
-    val uJane   = user("Jane Doe",       "jane@edunexus.io")
-    val uMarc   = user("Marc Petersen",  "marc@edunexus.io")
-    val uLina   = user("Lina Kowalski",  "lina@edunexus.io")
+    val uJane = user("Jane Doe", "jane@edunexus.io")
+    val uMarc = user("Marc Petersen", "marc@edunexus.io")
+    val uLina = user("Lina Kowalski", "lina@edunexus.io")
     val uRafael = user("Rafael Alvarez", "rafael@edunexus.io")
 
     fun instructor(u: User) = Instructor.new { this.user = u; this.rating = BigDecimal("4.50") }
-    val iJane   = instructor(uJane)
-    val iMarc   = instructor(uMarc)
-    val iLina   = instructor(uLina)
+    val iJane = instructor(uJane)
+    val iMarc = instructor(uMarc)
+    val iLina = instructor(uLina)
     val iRafael = instructor(uRafael)
 
     fun student(name: String, email: String) = Student.new {
         this.user = user(name, email); this.isVip = false
     }
+
     val sAnna = student("Anna Schmidt", "anna@mail.io")
-    val sTom  = student("Tom Becker",   "tom@mail.io")
-    val sMia  = student("Mia Larsen",   "mia@mail.io")
-    val sPaul = student("Paul Novak",   "paul@mail.io")
-    val sSara = student("Sara Tomic",   "sara@mail.io")
+    val sTom = student("Tom Becker", "tom@mail.io")
+    val sMia = student("Mia Larsen", "mia@mail.io")
+    val sPaul = student("Paul Novak", "paul@mail.io")
+    val sSara = student("Sara Tomic", "sara@mail.io")
 
     // ---- courses ----
 
@@ -82,9 +83,9 @@ fun seedIfEmpty() = transaction {
     }
 
     for (i in listOf(iJane, iMarc, iLina, iRafael)) qualify(webDev.id, i.id)
-    for (i in listOf(iLina, iRafael, iMarc))         qualify(introDB.id, i.id)
-    for (i in listOf(iJane, iMarc))                  qualify(algos.id, i.id)
-    for (i in listOf(iJane, iLina))                  qualify(uxResearch.id, i.id)
+    for (i in listOf(iLina, iRafael, iMarc)) qualify(introDB.id, i.id)
+    for (i in listOf(iJane, iMarc)) qualify(algos.id, i.id)
+    for (i in listOf(iJane, iLina)) qualify(uxResearch.id, i.id)
 
     // ---- runs (direct insert bypasses entity validation on historical/test data) ----
 
@@ -94,16 +95,16 @@ fun seedIfEmpty() = transaction {
         startT: LocalTime, endT: LocalTime,
         days: String, status: RunStatus, room: String?
     ) = CoursesRuns.insertAndGetId {
-        it[CoursesRuns.courseId]     = courseId
+        it[CoursesRuns.courseId] = courseId
         it[CoursesRuns.instructorId] = instructorId
-        it[CoursesRuns.startedAt]    = start
-        it[CoursesRuns.endedAt]      = end
-        it[CoursesRuns.startTime]    = startT
-        it[CoursesRuns.endTime]      = endT
-        it[CoursesRuns.daysRaw]      = days
-        it[CoursesRuns.status]       = status
-        it[CoursesRuns.room]         = room
-        it[CoursesRuns.maxPeople]    = 20
+        it[CoursesRuns.startedAt] = start
+        it[CoursesRuns.endedAt] = end
+        it[CoursesRuns.startTime] = startT
+        it[CoursesRuns.endTime] = endT
+        it[CoursesRuns.daysRaw] = days
+        it[CoursesRuns.status] = status
+        it[CoursesRuns.room] = room
+        it[CoursesRuns.maxPeople] = 20
     }
 
     val webDevJane = run(
@@ -169,28 +170,28 @@ fun seedIfEmpty() = transaction {
 
     fun enroll(studentId: EntityID<Int>, runId: EntityID<Int>, grades: String, examGrades: String) =
         Enrollments.insert {
-            it[Enrollments.studentId]     = studentId
-            it[Enrollments.courseRunId]   = runId
-            it[Enrollments.gradesRaw]     = grades
+            it[Enrollments.studentId] = studentId
+            it[Enrollments.courseRunId] = runId
+            it[Enrollments.gradesRaw] = grades
             it[Enrollments.examGradesRaw] = examGrades
         }
 
     // webDev ONGOING
     enroll(sAnna.id, webDevJane, "4,5,4", "4")
-    enroll(sTom.id,  webDevJane, "2,3,2", "2")
-    enroll(sMia.id,  webDevJane, "3,4,3", "3")
+    enroll(sTom.id, webDevJane, "2,3,2", "2")
+    enroll(sMia.id, webDevJane, "3,4,3", "3")
 
     // webDev COMPLETED
     enroll(sAnna.id, webDevLina, "4,5,4", "4")
-    enroll(sTom.id,  webDevLina, "3,4",   "3")
-    enroll(sMia.id,  webDevLina, "5,5",   "5")
-    enroll(sPaul.id, webDevLina, "2,2",   "2")
-    enroll(sSara.id, webDevLina, "4,4",   "4")
+    enroll(sTom.id, webDevLina, "3,4", "3")
+    enroll(sMia.id, webDevLina, "5,5", "5")
+    enroll(sPaul.id, webDevLina, "2,2", "2")
+    enroll(sSara.id, webDevLina, "4,4", "4")
 
     // introDB ONGOING
     enroll(sPaul.id, introDBLina, "3,3", "3")
     enroll(sSara.id, introDBLina, "4,5", "4")
-    enroll(sTom.id,  introDBLina, "2,2", "2")
+    enroll(sTom.id, introDBLina, "2,2", "2")
 
     // algos ONGOING
     enroll(sAnna.id, algosJane, "5,5", "5")
@@ -198,6 +199,6 @@ fun seedIfEmpty() = transaction {
 
     // uxResearch COMPLETED
     enroll(sSara.id, uxResearchJane, "4,4", "4")
-    enroll(sTom.id,  uxResearchJane, "3,3", "3")
-    enroll(sMia.id,  uxResearchJane, "2,2", "2")
+    enroll(sTom.id, uxResearchJane, "3,3", "3")
+    enroll(sMia.id, uxResearchJane, "2,2", "2")
 }
