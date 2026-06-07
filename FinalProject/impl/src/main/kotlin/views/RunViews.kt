@@ -10,6 +10,8 @@ import kotlinx.html.*
 import mas.finalproject.models.instructor.InstructorItem
 import mas.finalproject.models.run.RunFormContext
 import mas.finalproject.models.run.RunFormState
+import mas.finalproject.routes.course.ENROLLMENTS_PANEL_CSS
+import mas.finalproject.routes.course.RUNS_PANEL_CSS
 import mas.finalproject.util.abbr
 
 private const val LABEL_CSS = "block text-sm text-slate-700 mb-1"
@@ -17,11 +19,11 @@ private const val INPUT_CSS = "w-full border border-slate-300 rounded px-3 py-2 
 
 
 fun FlowContent.runSuccessContent(courseId: Int) {
-    aside("col-span-4") {
+    aside(ENROLLMENTS_PANEL_CSS) {
         this.id = HtmxIds.ENROLLMENTS_PANEL
         attributes["hx-swap-oob"] = "outerHTML"
     }
-    section("col-span-5 px-6 py-16 text-center") {
+    section("$RUNS_PANEL_CSS px-4 sm:px-6 py-12 sm:py-16 text-center") {
         this.id = HtmxIds.RUNS_PANEL
         div("w-10 h-10 mx-auto rounded-full bg-emerald-200 flex items-center justify-center") {
             span("text-emerald-700 text-xl leading-none") { +"✓" }
@@ -107,11 +109,11 @@ private fun FlowContent.runFormSection(
     errorMsg: String? = null,
     content: FORM.() -> Unit
 ) {
-    aside("col-span-4") {
+    aside(ENROLLMENTS_PANEL_CSS) {
         this.id = HtmxIds.ENROLLMENTS_PANEL
         attributes["hx-swap-oob"] = "outerHTML"
     }
-    section("col-span-5 px-6 py-4") {
+    section("$RUNS_PANEL_CSS px-4 sm:px-6 py-4") {
         id = HtmxIds.RUNS_PANEL
         button(classes = "text-xs text-slate-500 hover:text-slate-700") {
             attributes.hx {
@@ -165,7 +167,7 @@ private fun FlowContent.roomInput(selected: String?, highlight: Boolean) {
 }
 
 private fun FlowContent.dateRow(startVal: String = "2026-09-01", endVal: String = "") {
-    div("grid grid-cols-2 gap-3") {
+    div("grid grid-cols-1 sm:grid-cols-2 gap-3") {
         div {
             label(LABEL_CSS) { +"Start date" }
             input(type = InputType.date, classes = INPUT_CSS) { name = "startedAt"; value = startVal }
@@ -178,7 +180,7 @@ private fun FlowContent.dateRow(startVal: String = "2026-09-01", endVal: String 
 }
 
 private fun FlowContent.timeRow(startVal: String = "10:00", endVal: String = "12:00") {
-    div("grid grid-cols-2 gap-3") {
+    div("grid grid-cols-1 sm:grid-cols-2 gap-3") {
         div {
             label(LABEL_CSS) { +"Start time" }
             input(type = InputType.time, classes = INPUT_CSS) { name = "startTime"; value = startVal }
@@ -195,7 +197,7 @@ private fun FlowContent.daysCheckboxes(checked: List<String>) {
         label(LABEL_CSS) { +"Days" }
         div("flex gap-2 flex-wrap") {
             DayOfWeek.entries.forEach { day ->
-                label("flex items-center gap-1.5 text-sm") {
+                label("flex items-center gap-1.5 text-sm px-2 py-1 rounded border border-slate-200") {
                     input(type = InputType.checkBox) {
                         name = "days"; this.value = day.name
                         if (checked.contains(day.name)) this.checked = true
@@ -210,23 +212,23 @@ private fun FlowContent.daysCheckboxes(checked: List<String>) {
 private fun FlowContent.maxPeopleField(default: String = "20") {
     div {
         label(LABEL_CSS) { +"Max people" }
-        input(type = InputType.number, classes = "w-24 border border-slate-300 rounded px-3 py-2 text-sm") {
+        input(type = InputType.number, classes = "w-full sm:w-32 border border-slate-300 rounded px-3 py-2 text-sm") {
             name = "maxPeople"; value = default; min = "1"
         }
     }
 }
 
 private fun FlowContent.formButtons(courseId: Int, submitLabel: String) {
-    div("flex gap-2 pt-2") {
+    div("flex flex-col-reverse sm:flex-row gap-2 pt-2") {
         button(
             type = ButtonType.submit,
-            classes = "bg-violet-500 hover:bg-violet-600 text-white text-sm px-4 py-2 rounded"
+            classes = "w-full sm:w-auto bg-violet-500 hover:bg-violet-600 text-white text-sm px-4 py-2 rounded"
         ) {
             +submitLabel
         }
         button(
             type = ButtonType.button,
-            classes = "border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm px-4 py-2 rounded"
+            classes = "w-full sm:w-auto border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm px-4 py-2 rounded"
         ) {
             attributes.hx {
                 get = "/courses/hx/$courseId/runs"

@@ -16,13 +16,13 @@ fun Route.courseStatic() {
 
         call.respondHtml {
             layout {
-                main("max-w-[1200px] mx-auto px-6 py-8 grid grid-cols-12 gap-6") {
-                    section("col-span-3") { coursesList(courses, first?.id) }
+                main("max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-12 gap-4 lg:gap-6") {
+                    section(COURSES_PANEL_CSS) { coursesList(courses, first?.id) }
                     section(RUNS_PANEL_CSS) {
                         id = HtmxIds.RUNS_PANEL
                         if (first != null) runsList(first.title, first.id, first.runs)
                     }
-                    aside("col-span-4") {
+                    aside(ENROLLMENTS_PANEL_CSS) {
                         id = HtmxIds.ENROLLMENTS_PANEL
                         enrollmentsList(emptyList())
                     }

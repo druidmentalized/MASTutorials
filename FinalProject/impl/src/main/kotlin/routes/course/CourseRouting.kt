@@ -2,7 +2,9 @@ package mas.finalproject.routes.course
 
 import io.ktor.server.routing.*
 
-const val RUNS_PANEL_CSS = "col-span-5"
+const val COURSES_PANEL_CSS = "col-span-12 lg:col-span-3"
+const val RUNS_PANEL_CSS = "col-span-12 lg:col-span-5"
+const val ENROLLMENTS_PANEL_CSS = "col-span-12 lg:col-span-4"
 
 fun Routing.courseRoutes() {
     route("/courses") {

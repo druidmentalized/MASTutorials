@@ -35,7 +35,4 @@ class Instructor(id: EntityID<Int>) : IntEntity(id) {
             timesOverlap(startTime, endTime, other.startTime, other.endTime)
         }
     }
-
-    fun addQualification(course: Course) {
-    }
 }

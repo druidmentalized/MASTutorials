@@ -43,9 +43,9 @@ private fun UL.courseItem(course: CourseItem, isSelected: Boolean) {
 }
 
 fun FlowContent.runsList(courseTitle: String, courseId: Int, runs: List<RunItem>) {
-    div("flex items-center justify-between mb-3") {
-        h2("font-semibold text-slate-900") { +courseTitle }
-        button(classes = "bg-violet-500 hover:bg-violet-600 text-white text-sm px-3 py-1.5 rounded") {
+    div("flex items-center justify-between gap-3 mb-3") {
+        h2("font-semibold text-slate-900 truncate") { +courseTitle }
+        button(classes = "shrink-0 whitespace-nowrap bg-violet-500 hover:bg-violet-600 text-white text-sm px-3 py-1.5 rounded") {
             attributes.hx {
                 get = "/courses/hx/$courseId/runs/new"
                 target = HtmxIds.RUNS_PANEL.asHxTarget()
@@ -70,9 +70,9 @@ private fun UL.runItem(run: RunItem) {
             target = HtmxIds.ENROLLMENTS_PANEL.asHxTarget()
             swap = HxSwap.outerHtml
         }
-        div("flex items-center justify-between text-sm") {
-            span { +run.dateRange }
-            span("text-xs px-2 py-0.5 rounded ${run.badgeCss}") { +run.status.name }
+        div("flex items-center justify-between gap-3 text-sm") {
+            span("truncate") { +run.dateRange }
+            span("shrink-0 text-xs px-2 py-0.5 rounded ${run.badgeCss}") { +run.status.name }
         }
         div("text-xs text-slate-500 mt-1") { +run.scheduleLabel }
     }
@@ -90,9 +90,9 @@ fun FlowContent.enrollmentsList(enrollments: List<EnrollmentItem>) {
 }
 
 private fun UL.enrollmentItem(enrollment: EnrollmentItem) {
-    li("flex items-center justify-between px-3 py-2 rounded text-sm") {
-        span { +enrollment.studentName }
-        span(if (enrollment.passed) "text-emerald-700" else "text-rose-600") {
+    li("flex items-center justify-between gap-3 px-3 py-2 rounded text-sm") {
+        span("truncate") { +enrollment.studentName }
+        span(if (enrollment.passed) "shrink-0 text-emerald-700" else "shrink-0 text-rose-600") {
             +(if (enrollment.passed) "Passed" else "Failed")
         }
     }
