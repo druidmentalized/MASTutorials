@@ -42,18 +42,35 @@ fun FlowContent.runSuccessContent(courseId: Int) {
     }
 }
 
-fun FlowContent.createRunForm(runFormContext: RunFormContext, errorMsg: String? = null) {
+fun FlowContent.createRunForm(
+    runFormContext: RunFormContext,
+    errorMsg: String? = null,
+    formState: RunFormState? = null
+) {
     runFormSection(
         runFormContext.courseId,
         "Create Run — ${runFormContext.courseTitle}",
         "/courses/hx/${runFormContext.courseId}/runs",
         errorMsg
     ) {
-        instructorSelect(runFormContext.qualifiedInstructors, selectedId = null, highlight = false)
-        dateRow()
-        timeRow()
-        daysCheckboxes(emptyList())
-        maxPeopleField()
+        instructorSelect(
+            runFormContext.qualifiedInstructors,
+            selectedId = formState?.instructorId?.toIntOrNull(),
+            highlight = false
+        )
+
+        if (formState != null) {
+            dateRow(formState.startedAt, formState.endedAt)
+            timeRow(formState.startTime, formState.endTime)
+            daysCheckboxes(formState.days)
+            maxPeopleField(formState.maxPeople)
+        } else {
+            dateRow()
+            timeRow()
+            daysCheckboxes(emptyList())
+            maxPeopleField()
+        }
+
         formButtons(runFormContext.courseId, if (runFormContext.isLive) "Continue" else "Create")
     }
 }
