@@ -17,6 +17,7 @@ import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.dao.IntEntity
 import org.jetbrains.exposed.v1.dao.IntEntityClass
+import org.jetbrains.exposed.v1.jdbc.SizedCollection
 import java.math.BigDecimal.ZERO
 import kotlin.time.Clock
 import kotlinx.datetime.TimeZone.Companion.currentSystemDefault
@@ -94,6 +95,50 @@ abstract class Course(id: EntityID<Int>) : IntEntity(id) {
                 this.platformUrl = (this@Course as? OnlineCourse)?.platformUrl
             }
         }
+    }
+
+    fun addFollowUp(course: Course) {
+        if (course.preceding == this) return
+        course.preceding = this
+    }
+
+    fun removeFollowUp(course: Course) {
+        if (course.preceding != this) return
+        course.preceding = null
+    }
+
+    fun addTag(tag: Tag) {
+        if (tag in tags) return
+        tags = SizedCollection(tags.toList() + tag)
+        tag.addCourse(this)
+    }
+
+    fun removeTag(tag: Tag) {
+        if (tag !in tags) return
+        tags = SizedCollection(tags.toList() - tag)
+        tag.removeCourse(this)
+    }
+
+    fun addModule(module: Module) {
+        if (module.course == this) return
+        module.course = this
+    }
+
+    fun addQualifiedInstructor(instructor: Instructor) {
+        if (instructor in qualifiedInstructors) return
+        qualifiedInstructors = SizedCollection(qualifiedInstructors.toList() + instructor)
+        instructor.addQualification(this)
+    }
+
+    fun removeQualifiedInstructor(instructor: Instructor) {
+        if (instructor !in qualifiedInstructors) return
+        qualifiedInstructors = SizedCollection(qualifiedInstructors.toList() - instructor)
+        instructor.removeQualification(this)
+    }
+
+    fun addCourseRun(run: CourseRun) {
+        if (run.course == this) return
+        run.course = this
     }
 
     private fun validate() {

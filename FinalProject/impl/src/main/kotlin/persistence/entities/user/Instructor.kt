@@ -14,6 +14,7 @@ import mas.finalproject.util.timesOverlap
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.dao.IntEntity
 import org.jetbrains.exposed.v1.dao.IntEntityClass
+import org.jetbrains.exposed.v1.jdbc.SizedCollection
 
 class Instructor(id: EntityID<Int>) : IntEntity(id) {
     companion object : IntEntityClass<Instructor>(Instructors)
@@ -21,8 +22,25 @@ class Instructor(id: EntityID<Int>) : IntEntity(id) {
     var user by User referencedOn Instructors.userId
     var rating by Instructors.rating
 
-    val qualifications by Course via Qualifications
+    var qualifications by Course via Qualifications
     val coursesRuns by CourseRun referrersOn CoursesRuns.instructorId
+
+    fun addQualification(course: Course) {
+        if (course in qualifications) return
+        qualifications = SizedCollection(qualifications.toList() + course)
+        course.addQualifiedInstructor(this)
+    }
+
+    fun removeQualification(course: Course) {
+        if (course !in qualifications) return
+        qualifications = SizedCollection(qualifications.toList() - course)
+        course.removeQualifiedInstructor(this)
+    }
+
+    fun addCourseRun(run: CourseRun) {
+        if (run.instructor == this) return
+        run.instructor = this
+    }
 
     fun freeFor(
         days: List<DayOfWeek>,

@@ -67,6 +67,11 @@ class CourseRun(id: EntityID<Int>) : IntEntity(id) {
     var instructor by Instructor referencedOn CoursesRuns.instructorId
     val enrollments by Enrollment referrersOn Enrollments.courseRunId
 
+    fun addEnrollment(enrollment: Enrollment) {
+        if (enrollment.courseRun == this) return
+        enrollment.courseRun = this
+    }
+
     fun runCourse() {
         status = RunStatus.SCHEDULED
     }

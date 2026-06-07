@@ -42,4 +42,9 @@ class Student(id: EntityID<Int>) : IntEntity(id) {
         this.courseRun = courseRun
         this.student = this@Student
     }
+
+    fun addEnrollment(enrollment: Enrollment) {
+        if (enrollment.student == this) return
+        enrollment.student = this
+    }
 }
